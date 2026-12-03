@@ -14,4 +14,4 @@ Skoluppgift (Kunskapskontroll 1). Fiktivt case inspirerat av Hasselblad, byggt p
 - [AI-logg](docs/ai-logg.md)
 - [Skärmdumpar av boardet](docs/board/README.md)
 - Prototyp: _länk kommer_
-- GitHub Project: _länk kommer_
+- [GitHub Project](https://github.com/users/Jocke-1994/projects/11). Fältet för ärendetyp heter `Typ`, eftersom GitHub reserverar namnet `Type`.

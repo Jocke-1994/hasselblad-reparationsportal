@@ -1,3 +1,18 @@
 # AI-logg
 
-_Påbörjas._
+Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde det till och vad jag själv gjorde eller ändrade.
+
+| Datum | Del | Vad AI gjorde | Vad jag gjorde |
+|---|---|---|---|
+| 2026-12-01 | Kundfrågor | Bedömde mina tio frågor mot kriterierna (öppna, en sak, svaret ändrar något) och föreslog småfixar i språket. | Skrev alla tio frågor själv och valde vilka som skulle med. |
+| 2026-12-03 | Följdfrågor | Bedömde mina följdfrågor och skrev om fem av dem till öppna frågor med minsta möjliga ändring. | Skrev följdfrågorna själv. Omskrivningarna är markerade som AI:ns i mina anteckningar. |
+| 2026-12-03 | 01 Företaget | Granskade mitt utkast och pekade på vad som saknades. | Skrev texten om företaget, supporten och intressenterna själv. |
+| 2026-12-06 | 01 Företaget | Skrev utkast till personas, problemet i en mening och scope utifrån mitt utkast. Lade in mina källor i texten. | Min text om företaget och supporten står kvar som jag skrev den. Gick igenom personas och scope. |
+| 2026-12-06 | 02 Kundfrågor | Kunden hade inte svarat. AI föreslog att göra varje fråga till ett uttalat antagande, och skrev utkast till antagandena och vad de ändrar. | Frågorna är mina. Jag beslutade att gå vidare med antaganden. |
+| 2026-12-06 | 03–06 | Skrev utkast till use cases, user stories med acceptanskriterier och missbruksberättelser, teknisk plan (ER-diagram, arkitektur, endpoints, behörighetsmatris, mätvärden) och den klickbara prototypen i HTML. | Gick igenom utkasten och fick varje val förklarat. |
+| 2026-12-06 | GitHub Project | Skapade epics och story-issues med fält och sub-issues via `gh`. | Skapade projektet, fälten och iterationerna. Gjorde vyerna och slog på automatiseringarna. |
+
+## Vad jag tar med mig
+
+- Kundens svar kom inte i tid. Att skriva antagandena som egna rader (A-1 … A-10), med vad de påverkar, gör att jag vet exakt vad som ska ändras när svaren kommer.
+- Allt i Del A ska gå att spåra: story → use case → vy i prototypen → issue. Id:na (US-x.y, UC-x, V-x, MB-x) är det som håller ihop det.

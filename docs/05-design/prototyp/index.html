@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reparationsportal – klickbar prototyp</title>
+<style>
+  :root { --kant:#9ca3af; --text:#111827; --dov:#6b7280; --yta:#f3f4f6; --acc:#374151; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; color:var(--text); background:#fff; }
+  .topp { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:2px solid var(--kant); flex-wrap:wrap; }
+  .logo { font-weight:700; border:2px dashed var(--kant); padding:4px 10px; }
+  .topp nav { display:flex; gap:6px; flex-wrap:wrap; }
+  .topp .hoger { margin-left:auto; color:var(--dov); font-size:13px; display:flex; gap:8px; align-items:center; }
+  .info { background:#fffbe6; border-bottom:1px solid #e5d58a; padding:6px 16px; font-size:13px; }
+  main { max-width:880px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:20px 0 8px; }
+  .vy { font-size:12px; color:var(--dov); margin-bottom:14px; }
+  .lada { border:2px solid var(--kant); border-radius:6px; padding:14px; margin-bottom:12px; background:#fff; }
+  .rad { display:flex; justify-content:space-between; align-items:center; gap:12px; border:1px solid var(--kant); border-radius:6px; padding:10px 12px; margin-bottom:8px; cursor:pointer; }
+  .rad:hover { background:var(--yta); }
+  .liten { font-size:13px; color:var(--dov); }
+  .status { border:1px solid var(--acc); border-radius:999px; padding:2px 10px; font-size:12px; white-space:nowrap; }
+  button, .knapp { font:inherit; border:2px solid var(--acc); background:#fff; border-radius:6px; padding:7px 14px; cursor:pointer; text-decoration:none; color:var(--text); display:inline-block; }
+  button.primar { background:var(--acc); color:#fff; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  label { display:block; font-size:13px; margin:10px 0 4px; }
+  input, textarea, select { font:inherit; width:100%; padding:8px; border:1.5px solid var(--kant); border-radius:6px; }
+  textarea { min-height:70px; }
+  .knappar { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .fel { color:#b91c1c; font-size:13px; margin-top:4px; }
+  .historik li { margin-bottom:6px; }
+  .roller { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  .filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .filter select { width:auto; }
+  .tom { border:2px dashed var(--kant); border-radius:6px; padding:20px; text-align:center; color:var(--dov); }
+</style>
+</head>
+<body>
+<div class="info">Klickbar prototyp (wireframe) för en <b>fiktiv</b> reparationsportal. All data är påhittad och sparas bara i den här fliken. Välj en roll för att gå igenom dess huvudflöde.</div>
+<header class="topp">
+  <span class="logo">[ Reparationsportal ]</span>
+  <nav id="meny"></nav>
+  <span class="hoger" id="vem"></span>
+</header>
+<main id="app"></main>
+
+<script>
+// ---- påhittad data -------------------------------------------------------
+const VERKSTADER = ['Göteborg', 'Partner Stockholm', 'Partner Malmö'];
+const ROLLER = {
+  kund: { namn: 'Elin Bergström', roll: 'Kund', start: '#/kund' },
+  koordinator: { namn: 'Jo Lindqvist', roll: 'Koordinator', start: '#/koordinator' },
+  tekniker: { namn: 'Ahmed Karimi', roll: 'Tekniker, Göteborg', start: '#/tekniker', verkstad: 'Göteborg' },
+};
+const idag = new Date('2026-12-06');
+const dagar = (n) => new Date(idag.getTime() - n * 864e5).toISOString().slice(0, 10);
+let nr = 45;
+const arenden = [
+  { id: 'R-2026-0041', kund: 'Elin Bergström', modell: 'X2D 100C', serie: 'XX-000123', fel: 'Slutaren fastnar ibland vid 1/4000.', garanti: false, status: 'Offert skickad', verkstad: 'Göteborg',
+    felorsak: 'Slitet slutarblad.', offert: { atgard: 'Byte av slutarenhet, kalibrering', belopp: 4500, dagar: 10, skickad: dagar(2), svar: null },
+    historik: [[dagar(2), 'Offert skickad', 'Offerten är klar, se nedan.'], [dagar(5), 'Felsökning', 'Vi har börjat felsöka.'], [dagar(7), 'Mottagen', ''], [dagar(9), 'Anmäld', '']] },
+  { id: 'R-2026-0038', kund: 'Elin Bergström', modell: '907X 50C', serie: 'XX-000087', fel: 'Skärmen blinkar.', garanti: true, status: 'Under reparation', verkstad: 'Partner Stockholm',
+    felorsak: 'Glappkontakt i skärmkabeln.', offert: null,
+    historik: [[dagar(3), 'Under reparation', 'Täcks av garantin.'], [dagar(6), 'Felsökning', ''], [dagar(8), 'Mottagen', ''], [dagar(12), 'Anmäld', '']] },
+  { id: 'R-2026-0043', kund: 'Kalle Nyström', modell: 'X1D II 50C', serie: 'XX-000311', fel: 'Startar inte efter regn.', garanti: false, status: 'Anmäld', verkstad: null, felorsak: '', offert: null,
+    historik: [[dagar(1), 'Anmäld', '']] },
+  { id: 'R-2026-0039', kund: 'Sara Ek', modell: 'X2D 100C', serie: 'XX-000202', fel: 'Autofokus missar.', garanti: false, status: 'Offert skickad', verkstad: 'Partner Malmö',
+    felorsak: 'Fokusmotor.', offert: { atgard: 'Byte av fokusmotor', belopp: 6200, dagar: 14, skickad: dagar(17), svar: null },
+    historik: [[dagar(17), 'Offert skickad', ''], [dagar(20), 'Felsökning', ''], [dagar(22), 'Mottagen', ''], [dagar(24), 'Anmäld', '']] },
+  { id: 'R-2026-0044', kund: 'Omar Haddad', modell: '907X 50C', serie: 'XX-000150', fel: 'Sökaren är suddig.', garanti: false, status: 'Felsökning', verkstad: 'Göteborg', felorsak: '', offert: null,
+    historik: [[dagar(1), 'Felsökning', ''], [dagar(2), 'Mottagen', ''], [dagar(4), 'Anmäld', '']] },
+];
+const NASTA = { 'Mottagen': ['Felsökning'], 'Felsökning': [], 'Under reparation': ['Klar för retur'], 'Klar för retur': ['Avslutad'] };
+let inloggad = null;
+
+// ---- hjälp ---------------------------------------------------------------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const kr = (n) => n.toLocaleString('sv-SE') + ' kr';
+const hitta = (id) => arenden.find((a) => a.id === id);
+function logg(a, status, kommentar) { a.status = status; a.historik.unshift([idag.toISOString().slice(0, 10), status, kommentar || '']); }
+function gaTill(h) { location.hash = h; }
+function rad(a, href, extra = '') {
+  return `<div class="rad" onclick="gaTill('${href}')"><div><b>${esc(a.modell)}</b> · ${esc(a.serie)}<div class="liten">${a.id}${extra}</div></div><span class="status">${a.status}</span></div>`;
+}
+function historik(a, visaVem) {
+  return `<ul class="historik">${a.historik.map(([d, s, k]) => `<li><b>${s}</b> <span class="liten">${d}</span>${k ? `<br>${esc(k)}` : ''}</li>`).join('')}</ul>`;
+}
+
+// ---- vyer ----------------------------------------------------------------
+const vyer = {
+  // V-1
+  '': () => `
+    <h1>Logga in</h1><div class="vy">V-1 · Alla roller · US-4.1, US-4.2</div>
+    <div class="lada">
+      <label>E-post</label><input value="" placeholder="namn@exempel.se">
+      <label>Lösenord</label><input type="password" placeholder="••••••••">
+      <p class="liten">I prototypen loggar du in genom att välja en roll:</p>
+      <div class="roller">
+        ${Object.entries(ROLLER).map(([k, r]) => `<button class="primar" onclick="loggaIn('${k}')">Logga in som ${r.roll.split(',')[0]}<br><span style="font-size:12px;opacity:.85">${r.namn}</span></button>`).join('')}
+      </div>
+      <p class="liten" style="margin-top:14px">Ny kund? <a href="#/skapa-konto">Skapa konto</a></p>
+    </div>`,
+  '/skapa-konto': () => `
+    <h1>Skapa konto</h1><div class="vy">V-1 · Kund · US-4.2</div>
+    <div class="lada">
+      <label>Namn</label><input placeholder="För- och efternamn">
+      <label>E-post</label><input placeholder="namn@exempel.se">
+      <label>Lösenord</label><input type="password">
+      <p class="liten">Kontot får alltid rollen Kund.</p>
+      <div class="knappar"><button class="primar" onclick="loggaIn('kund')">Skapa konto</button><a class="knapp" href="#">Avbryt</a></div>
+    </div>`,
+
+  // V-2
+  '/kund': () => {
+    const mina = arenden.filter((a) => a.kund === ROLLER.kund.namn);
+    return `<h1>Mina ärenden</h1><div class="vy">V-2 · Kund · US-1.2</div>
+      <div class="knappar" style="margin:0 0 12px"><button class="primar" onclick="gaTill('#/kund/ny')">+ Ny anmälan</button></div>
+      ${mina.length ? mina.map((a) => rad(a, '#/kund/' + a.id, a.status === 'Offert skickad' && !a.offert?.svar ? ' · <b>Offert väntar på ditt svar</b>' : '')).join('') : '<div class="tom">Du har inga ärenden än.</div>'}`;
+  },
+  // V-3
+  '/kund/ny': () => `
+    <h1>Ny anmälan</h1><div class="vy">V-3 · Kund · US-1.1 · UC-1</div>
+    <div class="lada">
+      <label>Modell</label><select id="modell"><option>X2D 100C</option><option>907X 50C</option><option>X1D II 50C</option></select>
+      <label>Serienummer</label><input id="serie" placeholder="t.ex. XX-000123">
+      <label>Vad är fel?</label><textarea id="fel" placeholder="Beskriv felet och när det händer"></textarea>
+      <label><input type="checkbox" id="garanti" style="width:auto" onchange="$('#inkop').disabled=!this.checked"> Jag tror att det är ett garantiärende</label>
+      <label>Inköpsdatum (krävs vid garanti)</label><input type="date" id="inkop" disabled>
+      <div id="felruta" class="fel"></div>
+      <div class="knappar"><button class="primar" onclick="skickaAnmalan()">Skicka anmälan</button><a class="knapp" href="#/kund">Avbryt</a></div>
+    </div>`,
+  // V-4
+  '/kund/:id': (id) => {
+    const a = hitta(id);
+    const o = a.offert;
+    return `<a href="#/kund">← Mina ärenden</a>
+      <h1>${esc(a.modell)} · ${esc(a.serie)}</h1><div class="vy">V-4 · Kund · US-1.3, US-1.4, US-1.5 · UC-4, UC-5</div>
+      <div class="lada"><b>Status:</b> <span class="status">${a.status}</span>
+        <p class="liten">${a.id} · Ditt fel: ${esc(a.fel)}</p>
+        ${a.status === 'Anmäld' ? '<p>Skicka kameran till: <b>Serviceverkstaden, Box 000, 400 00 Göteborg</b> (påhittad adress). Märk paketet med ärendenumret.</p>' : ''}
+        ${a.felorsak ? `<p><b>Teknikerns felorsak:</b> ${esc(a.felorsak)}</p>` : ''}
+      </div>
+      ${o ? `<div class="lada"><h2 style="margin-top:0">Offert</h2>
+        <p>${esc(o.atgard)}</p><p><b>${kr(o.belopp)}</b> · beräknad tid ${o.dagar} dagar</p>
+        ${o.svar ? `<p>Du har <b>${o.svar}</b> offerten.</p>${o.svar === 'godkänt' ? `<p>Beräknat klart: <b>${new Date(idag.getTime() + o.dagar * 864e5).toISOString().slice(0, 10)}</b></p>` : ''}`
+          : `<div class="knappar"><button class="primar" onclick="svara('${a.id}','godkänt')">Godkänn offert</button><button onclick="svara('${a.id}','nekat')">Neka (skicka tillbaka oreparerad)</button></div>`}
+      </div>` : ''}
+      <h2>Historik</h2>${historik(a)}`;
+  },
+
+  // V-5
+  '/koordinator': () => {
+    const f = window.filter || { status: '', verkstad: '' };
+    const nya = arenden.filter((a) => a.status === 'Anmäld' || (a.status === 'Mottagen' && !a.verkstad));
+    const gamla = arenden.filter((a) => a.offert && !a.offert.svar && (idag - new Date(a.offert.skickad)) / 864e5 > 14);
+    const alla = arenden.filter((a) => (!f.status || a.status === f.status) && (!f.verkstad || a.verkstad === f.verkstad));
+    const statusar = [...new Set(arenden.map((a) => a.status))];
+    return `<h1>Inkorg</h1><div class="vy">V-5 · Koordinator · US-2.1, US-2.4, US-2.5</div>
+      <h2>Nya ärenden (${nya.length})</h2>
+      ${nya.length ? nya.map((a) => rad(a, '#/koordinator/' + a.id, ' · ' + esc(a.kund))).join('') : '<div class="tom">Inga nya ärenden.</div>'}
+      <h2>Offerter som väntat mer än 14 dagar (${gamla.length})</h2>
+      ${gamla.map((a) => rad(a, '#/koordinator/' + a.id, ` · ${esc(a.kund)} · skickad ${a.offert.skickad}`)).join('') || '<div class="tom">Inga.</div>'}
+      <h2>Alla ärenden</h2>
+      <div class="filter">
+        <select onchange="window.filter={...(window.filter||{}),status:this.value};visa()"><option value="">Alla statusar</option>${statusar.map((s) => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+        <select onchange="window.filter={...(window.filter||{}),verkstad:this.value};visa()"><option value="">Alla verkstäder</option>${VERKSTADER.map((v) => `<option ${f.verkstad === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      </div>
+      ${alla.map((a) => rad(a, '#/koordinator/' + a.id, ` · ${esc(a.kund)} · ${a.verkstad || 'ej fördelat'}`)).join('')}`;
+  },
+  // V-6
+  '/koordinator/:id': (id) => {
+    const a = hitta(id);
+    const kanByta = !a.verkstad || ['Mottagen'].includes(a.status);
+    return `<a href="#/koordinator">← Inkorg</a>
+      <h1>${a.id} · ${esc(a.modell)}</h1><div class="vy">V-6 · Koordinator · US-2.2, US-2.3 · UC-2</div>
+      <div class="lada"><b>Status:</b> <span class="status">${a.status}</span>
+        <p>Kund: ${esc(a.kund)} · Serienummer ${esc(a.serie)}<br>Fel: ${esc(a.fel)}<br>Garanti: ${a.garanti ? 'ja' : 'nej'}</p>
+        ${a.status === 'Anmäld' ? `<button class="primar" onclick="mottagen('${a.id}')">Kameran har kommit – markera mottagen</button>` : ''}
+      </div>
+      <div class="lada"><h2 style="margin-top:0">Verkstad</h2>
+        ${a.status === 'Anmäld' ? '<p class="liten">Markera kameran mottagen först.</p>' :
+          kanByta ? `<select id="verkstad"><option value="">Välj verkstad…</option>${VERKSTADER.map((v) => `<option ${a.verkstad === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
+            <div id="felruta" class="fel"></div><div class="knappar"><button class="primar" onclick="fordela('${a.id}')">Spara</button></div>`
+          : `<p>${a.verkstad} <span class="liten">(teknikern har börjat, går inte att byta)</span></p>`}
+      </div>
+      <h2>Historik</h2>${historik(a)}`;
+  },
+
+  // V-7
+  '/tekniker': () => {
+    const mina = arenden.filter((a) => a.verkstad === ROLLER.tekniker.verkstad);
+    return `<h1>Verkstadens ärenden · Göteborg</h1><div class="vy">V-7 · Tekniker · US-3.1 · (ärenden på andra verkstäder syns inte, MB-2)</div>
+      ${mina.length ? mina.map((a) => rad(a, '#/tekniker/' + a.id, ' · ' + esc(a.kund))).join('') : '<div class="tom">Inga ärenden på din verkstad.</div>'}`;
+  },
+  // V-8
+  '/tekniker/:id': (id) => {
+    const a = hitta(id);
+    if (!a || a.verkstad !== ROLLER.tekniker.verkstad) return `<h1>404</h1><p>Ärendet finns inte.</p><p class="liten">MB-2: ett ärende på en annan verkstad svarar som om det inte fanns.</p>`;
+    const nasta = NASTA[a.status] || [];
+    return `<a href="#/tekniker">← Verkstadens ärenden</a>
+      <h1>${a.id} · ${esc(a.modell)}</h1><div class="vy">V-8 · Tekniker · US-3.2, US-3.3, US-3.4 · UC-3, UC-6</div>
+      <div class="lada"><b>Status:</b> <span class="status">${a.status}</span>
+        <p>Kund: ${esc(a.kund)} · Serienummer ${esc(a.serie)}<br>Kundens beskrivning: ${esc(a.fel)}<br>Garanti enligt kunden: ${a.garanti ? 'ja' : 'nej'}</p>
+      </div>
+      ${a.status === 'Felsökning' ? `<div class="lada"><h2 style="margin-top:0">Skriv offert</h2>
+        <label>Felorsak (syns för kunden)</label><textarea id="orsak"></textarea>
+        <label>Åtgärd</label><input id="atgard" placeholder="t.ex. byte av slutarenhet">
+        <label>Belopp (kr)</label><input id="belopp" type="number" min="0">
+        <label>Beräknad tid (dagar)</label><input id="tid" type="number" min="1" value="10">
+        <div id="felruta" class="fel"></div>
+        <div class="knappar"><button class="primar" onclick="offert('${a.id}')">Skicka offert</button>
+        ${a.garanti ? `<button onclick="garanti('${a.id}')">Garanti – reparera utan offert</button>` : ''}</div></div>` : ''}
+      ${a.status === 'Offert skickad' ? '<div class="lada">Väntar på kundens svar. Bara kunden kan godkänna offerten (MB-4).</div>' : ''}
+      ${nasta.length ? `<div class="lada"><h2 style="margin-top:0">Uppdatera status</h2>
+        <select id="nyStatus">${nasta.map((s) => `<option>${s}</option>`).join('')}</select>
+        <label>Kommentar till kunden (frivillig)</label><textarea id="kommentar"></textarea>
+        <div class="knappar"><button class="primar" onclick="nyStatus('${a.id}')">Spara status</button></div></div>` : ''}
+      <h2>Historik</h2>${historik(a)}`;
+  },
+};
+
+// ---- åtgärder ------------------------------------------------------------
+function loggaIn(k) { inloggad = k; gaTill(ROLLER[k].start); }
+function loggaUt() { inloggad = null; gaTill('#'); }
+function skickaAnmalan() {
+  const serie = $('#serie').value.trim(), fel = $('#fel').value.trim(), garanti = $('#garanti').checked, inkop = $('#inkop').value;
+  const fels = [];
+  if (!serie) fels.push('Serienummer saknas.');
+  if (!fel) fels.push('Beskriv felet.');
+  if (garanti && !inkop) fels.push('Inköpsdatum krävs vid garanti.');
+  if (fels.length) { $('#felruta').innerHTML = fels.join('<br>'); return; }
+  const id = 'R-2026-00' + (nr++);
+  arenden.unshift({ id, kund: ROLLER.kund.namn, modell: $('#modell').value, serie, fel, garanti, status: 'Anmäld', verkstad: null, felorsak: '', offert: null, historik: [[idag.toISOString().slice(0, 10), 'Anmäld', '']] });
+  gaTill('#/kund/' + id);
+}
+function svara(id, svar) {
+  const a = hitta(id); a.offert.svar = svar;
+  logg(a, svar === 'godkänt' ? 'Under reparation' : 'Klar för retur', svar === 'godkänt' ? 'Kunden godkände offerten.' : 'Kunden nekade offerten. Kameran skickas tillbaka oreparerad.');
+  visa();
+}
+function mottagen(id) { logg(hitta(id), 'Mottagen', 'Kameran har kommit till oss.'); visa(); }
+function fordela(id) {
+  const v = $('#verkstad').value;
+  if (!v) { $('#felruta').textContent = 'Välj en verkstad.'; return; }
+  const a = hitta(id); a.verkstad = v;
+  if (a.status === 'Mottagen') logg(a, 'Felsökning', 'Kameran är hos verkstaden.');
+  gaTill('#/koordinator');
+}
+function offert(id) {
+  const belopp = Number($('#belopp').value), orsak = $('#orsak').value.trim(), atgard = $('#atgard').value.trim();
+  if ($('#belopp').value === '' || belopp < 0 || !orsak || !atgard) { $('#felruta').textContent = 'Fyll i felorsak, åtgärd och ett belopp som inte är negativt.'; return; }
+  const a = hitta(id); a.felorsak = orsak;
+  a.offert = { atgard, belopp, dagar: Number($('#tid').value) || 10, skickad: idag.toISOString().slice(0, 10), svar: null };
+  logg(a, 'Offert skickad', 'Offerten är klar.'); visa();
+}
+function garanti(id) { const a = hitta(id); a.felorsak = $('#orsak').value.trim() || 'Täcks av garantin.'; logg(a, 'Under reparation', 'Reparationen täcks av garantin.'); visa(); }
+function nyStatus(id) { logg(hitta(id), $('#nyStatus').value, $('#kommentar').value.trim()); visa(); }
+
+// ---- router --------------------------------------------------------------
+function visa() {
+  const h = location.hash.replace(/^#/, '');
+  const roll = h.split('/')[1];
+  if (h && h !== '/skapa-konto' && (!inloggad || roll !== inloggad)) { if (!inloggad) return gaTill('#'); }
+  let html;
+  const delar = h.split('/');
+  if (vyer[h] && (h === '' || h === '/skapa-konto' || h === '/' + inloggad)) html = vyer[h]();
+  else if (delar.length === 3 && delar[2] !== 'ny' && vyer['/' + delar[1] + '/:id'] && delar[1] === inloggad) {
+    const a = hitta(delar[2]);
+    html = !a ? '<h1>404</h1><p>Ärendet finns inte.</p>'
+      : inloggad === 'kund' && a.kund !== ROLLER.kund.namn ? '<h1>404</h1><p>Ärendet finns inte.</p><p class="liten">MB-1: en annan kunds ärende svarar som om det inte fanns.</p>'
+      : vyer['/' + delar[1] + '/:id'](delar[2]);
+  } else if (h === '/kund/ny' && inloggad === 'kund') html = vyer['/kund/ny']();
+  else html = '<h1>404</h1><p>Sidan finns inte för din roll.</p>';
+  $('#app').innerHTML = html;
+  $('#meny').innerHTML = inloggad === 'kund' ? '<a class="knapp" href="#/kund">Mina ärenden</a><a class="knapp" href="#/kund/ny">Ny anmälan</a>'
+    : inloggad === 'koordinator' ? '<a class="knapp" href="#/koordinator">Inkorg</a>'
+    : inloggad === 'tekniker' ? '<a class="knapp" href="#/tekniker">Verkstadens ärenden</a>' : '';
+  $('#vem').innerHTML = inloggad ? `${ROLLER[inloggad].namn} · ${ROLLER[inloggad].roll} <button onclick="loggaUt()">Logga ut</button>` : '';
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', visa);
+visa();
+</script>
+</body>
+</html>

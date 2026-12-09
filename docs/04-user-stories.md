@@ -14,8 +14,8 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 | V-4 | Kund | Ärende: status, historik och offert |
 | V-5 | Koordinator | Inkorg och alla ärenden |
 | V-6 | Koordinator | Ärende: mottagen och fördela |
-| V-7 | Tekniker | Verkstadens ärenden |
-| V-8 | Tekniker | Ärende: status och offert |
+| V-7 | Tekniker | Verkstadens ärenden och sökning på ärendenummer |
+| V-8 | Tekniker | Ärende: mottagen, status och offert |
 
 ## Översikt
 
@@ -27,11 +27,12 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 | US-1.4 | Godkänna eller neka offert | E1 | Kund | Must | M | UC-4 | V-4 |
 | US-1.5 | Se beräknat klart-datum | E1 | Kund | Should | S | UC-5 | V-4 |
 | US-1.6 | Få mejl när status ändras | E1 | Kund | Could | M | UC-5 | – |
+| US-1.9 | Skriva ut följesedel | E1 | Kund | Should | S | UC-1 | V-4 |
 | US-2.1 | Se nya ärenden i en inkorg | E2 | Koordinator | Must | S | UC-2 | V-5 |
 | US-2.2 | Fördela ärende till verkstad | E2 | Koordinator | Must | M | UC-2 | V-6 |
-| US-2.3 | Markera kameran mottagen | E2 | Koordinator | Must | S | UC-2 | V-6 |
+| US-2.3 | Söka fram och markera kameran mottagen | E2 | Tekniker | Must | S | UC-2 | V-7, V-8 |
 | US-2.4 | Filtrera alla ärenden på status och verkstad | E2 | Koordinator | Should | S | UC-2 | V-5 |
-| US-2.5 | Se offerter som väntat mer än 14 dagar | E2 | Koordinator | Should | S | UC-4 | V-5 |
+| US-2.5 | Se väntande offerter, längst väntan först | E2 | Koordinator | Should | S | UC-4 | V-5 |
 | US-3.1 | Se min verkstads ärenden | E3 | Tekniker | Must | S | UC-6 | V-7 |
 | US-3.2 | Uppdatera status med kommentar | E3 | Tekniker | Must | M | UC-6 | V-8 |
 | US-3.3 | Skriva offert | E3 | Tekniker | Must | M | UC-3 | V-8 |
@@ -59,7 +60,7 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 - **Givet** att jag är inloggad som kund, **när** jag fyller i modell, serienummer och felbeskrivning och skickar, **så** skapas ett ärende med status *Anmäld* som jag ser under Mina ärenden.
 - **Givet** att jag kryssar i garanti, **när** jag skickar utan inköpsdatum, **så** sparas inget och jag får veta att inköpsdatum krävs.
 - **Givet** att felbeskrivningen är tom, **när** jag skickar, **så** sparas inget och fältet markeras.
-- **Givet** att anmälan har skickats, **när** ärendet visas, **så** står det vart kameran ska skickas.
+- **Givet** att anmälan har skickats, **när** ärendet visas, **så** står ärendenumret och adressen till verkstaden i Göteborg, och att numret ska skrivas på en lapp i paketet (A-11, ny fråga 2).
 
 ### US-1.2 Se mina ärenden · Must · S
 
@@ -99,6 +100,13 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 - **Givet** att teknikern ändrar status, **när** ändringen sparas, **så** skickas ett mejl till kunden med den nya statusen och en länk till ärendet.
 - **Givet** att mejlet inte går att skicka, **när** statusen sparas, **så** sparas statusen ändå.
 
+### US-1.9 Skriva ut följesedel · Should · S
+
+**Som** kund **vill jag** skriva ut en följesedel **så att** jag inte behöver skriva ärendenumret för hand (ny fråga 2).
+
+- **Givet** ett ärende med status *Anmäld*, **när** jag väljer *Skriv ut följesedel*, **så** får jag en sida med ärendenummer, kamerans serienummer och verkstadens adress.
+- **Givet** att ärendet redan är mottaget, **när** ärendet visas, **så** finns ingen knapp för följesedel.
+
 ---
 
 ## E2 Ta emot och fördela
@@ -107,22 +115,27 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 
 **Som** koordinator **vill jag** se alla nya ärenden på ett ställe **så att** inget blir liggande.
 
-- **Givet** att två ärenden har status *Anmäld*, **när** jag öppnar inkorgen, **så** ser jag båda, äldst först.
+- **Givet** att två ärenden har status *Mottagen*, **när** jag öppnar inkorgen, **så** ser jag båda, äldst först.
+- **Givet** ett ärende med status *Anmäld*, **när** jag öppnar inkorgen, **så** syns det inte där (kameran har inte kommit).
 - **Givet** att ett ärende har fördelats, **när** jag öppnar inkorgen, **så** syns det inte längre där.
 
 ### US-2.2 Fördela ärende till verkstad · Must · M
 
-**Som** koordinator **vill jag** skicka ett ärende till Göteborg eller en servicepartner **så att** rätt tekniker tar hand om kameran.
+**Som** koordinator **vill jag** bestämma om ett ärende stannar i Göteborg eller flyttas till en servicepartner **så att** rätt tekniker tar hand om kameran (A-9, A-11).
 
-- **Givet** ett mottaget ärende, **när** jag väljer verkstaden Göteborg och sparar, **så** syns ärendet hos Göteborgs tekniker och inte hos någon partner.
-- **Givet** att teknikern inte har börjat felsöka, **när** jag byter verkstad, **så** försvinner ärendet från den första verkstaden.
+- **Givet** ett mottaget ärende, **när** jag väljer Göteborg och sparar, **så** får ärendet status *Felsökning* och stannar i Göteborg.
+- **Givet** ett mottaget ärende, **när** jag väljer partner X och sparar, **så** får ärendet status *Felsökning*, syns hos partner X och försvinner från Göteborg.
+- **Givet** att ingen offert är skriven, **när** jag byter verkstad, **så** försvinner ärendet från den första verkstaden.
 - **Givet** att ingen verkstad är vald, **när** jag sparar, **så** sparas inget.
 
-### US-2.3 Markera kameran mottagen · Must · S
+### US-2.3 Söka fram och markera kameran mottagen · Must · S
 
-**Som** koordinator **vill jag** markera att kameran har kommit **så att** kunden ser att den är framme.
+**Som** tekniker i Göteborg **vill jag** söka på ärendenumret från lappen i paketet och markera kameran mottagen **så att** kunden ser att den är framme (A-1, ny fråga 2).
 
-- **Givet** ett ärende med status *Anmäld*, **när** jag markerar det mottaget, **så** får det status *Mottagen* och kunden ser det i historiken.
+- **Givet** ett ärende med nummer R-2026-0043, **när** jag söker på numret, **så** visas ärendet.
+- **Givet** ett nummer som inte finns på min verkstad, **när** jag söker, **så** visas inget ärende (MB-2).
+- **Givet** ett ärende med status *Anmäld*, **när** jag markerar det mottaget, **så** får det status *Mottagen*, hamnar i koordinatorns inkorg och kunden ser det i historiken.
+- **Givet** att jag är koordinator, **när** jag markerar ett ärende med status *Anmäld* mottaget, **så** fungerar det på samma sätt (reserv, A-1).
 - **Givet** ett ärende som redan är mottaget, **när** jag öppnar det, **så** går det inte att markera det mottaget igen.
 
 ### US-2.4 Filtrera alla ärenden på status och verkstad · Should · S
@@ -132,12 +145,12 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 - **Givet** ärenden på olika verkstäder, **när** jag väljer en verkstad, **så** ser jag bara den verkstadens ärenden.
 - **Givet** att jag väljer status *Under reparation*, **när** listan visas, **så** har alla rader den statusen.
 
-### US-2.5 Se offerter som väntat mer än 14 dagar · Should · S
+### US-2.5 Se väntande offerter, längst väntan först · Should · S
 
-**Som** koordinator **vill jag** se offerter som kunden inte har svarat på **så att** jag kan påminna kunden (A-4).
+**Som** koordinator **vill jag** se offerter som kunden inte har svarat på, med den som väntat längst överst, **så att** jag kan påminna kunden innan 14 dagar har gått (A-4).
 
-- **Givet** en offert som skickades för 15 dagar sedan utan svar, **när** jag öppnar listan, **så** syns ärendet med antal dagar.
-- **Givet** en offert som skickades för 3 dagar sedan, **när** jag öppnar listan, **så** syns den inte.
+- **Givet** två obesvarade offerter, skickade för 12 och 3 dagar sedan, **när** jag öppnar listan, **så** står den på 12 dagar överst och båda visar antal dagar.
+- **Givet** en offert som kunden har svarat på, **när** jag öppnar listan, **så** syns den inte.
 
 ---
 

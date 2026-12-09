@@ -25,16 +25,16 @@ Antagandena har id (A-1 … A-10) så att use cases, user stories och teknisk pl
 
 Frågestunden blev inte av. De här frågorna står kvar till kunden och tas upp när det går:
 
-1. Om ni bara hann få en sak på plats i portalen, vad skulle det vara?
+1. ~~Om ni bara hann få en sak på plats i portalen, vad skulle det vara?~~ Besvarad i fråga 10.
 2. Vad ska absolut inte vara med i portalen?
-3. Vilka steg går ett ärende igenom, från anmälan till att kameran är tillbaka hos kunden?
-4. Vem får ändra status på ett ärende?
+3. ~~Vilka steg går ett ärende igenom, från anmälan till att kameran är tillbaka hos kunden?~~ Besvarad i fråga 1, 3 och 4.
+4. ~~Vem får ändra status på ett ärende?~~ Besvarad i fråga 1 och 8 (teknikern, koordinatorn som reserv).
 5. Hur ska kunden bli uppdaterad?
 6. Hur många mejl om status får ni i veckan i dag?
 7. Hur lång tid tar det i dag från att kameran kommer in till att offerten går ut?
-8. Vad skiljer en garantireparation från en vanlig reparation?
+8. ~~Vad skiljer en garantireparation från en vanlig reparation?~~ Besvarad i fråga 3 (offert på 0 kr).
 
-Fråga 6 och 7 behövs för att få ett utgångsläge till mätvärdena i [06 Teknisk plan](06-teknisk-plan.md).
+Fråga 5–7 skickades till Jo 2026-12-09, se "Till Jo" nedan. Fråga 6 och 7 behövs för att få ett utgångsläge till mätvärdena i [06 Teknisk plan](06-teknisk-plan.md).
 
 ## Om svaren kommer
 
@@ -57,4 +57,3 @@ Till Jo.
 - Om status ändras, ska en notis gå ut till kund? Om ja, hur?
 - För bekräftelse, alla paket går till Göteborg, service koordinator ska sen skicka vidare paketen till rätt plats?
 - För att kunna se en skillnad, hur lång tid tar det idag från att utrustning skickas, till att en offert går ut? Hur lång tid borde det ta?
-- 

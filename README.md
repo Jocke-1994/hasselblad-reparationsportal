@@ -20,3 +20,33 @@ Kunden hade inte svarat på kundfrågorna vid inlämningen. Lösningen bygger d�
 - [Skärmdumpar av boardet](docs/board/README.md)
 - **[Klickbar prototyp](https://jocke-1994.github.io/hasselblad-reparationsportal/05-design/prototyp/)** (huvudflödet för varje roll beskrivs i [05 Design](docs/05-design/README.md))
 - [GitHub Project](https://github.com/users/Jocke-1994/projects/11). Fältet för ärendetyp heter `Typ`, eftersom GitHub reserverar namnet `Type`.
+
+## Del B: Bygg och leverera
+
+### Köra lokalt
+
+Kräver .NET 10 SDK och Node 24.
+
+```bash
+# API:t (http://localhost:5162). Databasen skapas och migreras vid start.
+dotnet run --project src/Reparationsportal.Api
+
+# Frontend (http://localhost:5173), i ett eget fönster. /api skickas vidare till API:t.
+cd frontend
+npm install
+npm run dev
+```
+
+Tester: `dotnet test`
+
+### Struktur
+
+| Mapp | Innehåll |
+|---|---|
+| `src/Reparationsportal.Api` | Controllers, start och konfiguration. Ingen logik. |
+| `src/Reparationsportal.Application` | Tjänster, validering och behörighet per ärende. |
+| `src/Reparationsportal.Domain` | Entiteter och statusregler. Beror inte på något annat lager. |
+| `src/Reparationsportal.Infrastructure` | EF Core, migreringar och testdata. |
+| `tests/Reparationsportal.UnitTests` | Enhetstester av domänen och tjänsterna. |
+| `tests/Reparationsportal.IntegrationTests` | Hela API:t i minnet med WebApplicationFactory. |
+| `frontend` | React + Vite (TypeScript). |

@@ -64,7 +64,7 @@ const arenden = [
   { id: 'R-2026-0038', kund: 'Elin Bergström', modell: '907X 50C', serie: 'XX-000087', fel: 'Skärmen blinkar.', garanti: true, status: 'Under reparation', verkstad: 'Partner Stockholm',
     felorsak: 'Glappkontakt i skärmkabeln.', offert: { atgard: 'Byte av skärmkabel (garanti)', belopp: 0, dagar: 7, skickad: dagar(4), svar: 'godkänt' },
     historik: [[dagar(3), 'Under reparation', 'Kunden godkände offerten.'], [dagar(4), 'Offert skickad', 'Täcks av garantin, 0 kr.'], [dagar(6), 'Felsökning', ''], [dagar(8), 'Mottagen', ''], [dagar(12), 'Anmäld', '']] },
-  { id: 'R-2026-0043', kund: 'Kalle Nyström', modell: 'X1D II 50C', serie: 'XX-000311', fel: 'Startar inte efter regn.', garanti: false, status: 'Anmäld', verkstad: null, felorsak: '', offert: null,
+  { id: 'R-2026-0043', kund: 'Kalle Nyström', modell: 'X1D II 50C', serie: 'XX-000311', fel: 'Startar inte efter regn.', garanti: false, status: 'Anmäld', verkstad: 'Göteborg', felorsak: '', offert: null,
     historik: [[dagar(1), 'Anmäld', '']] },
   { id: 'R-2026-0039', kund: 'Sara Ek', modell: 'X2D 100C', serie: 'XX-000202', fel: 'Autofokus missar.', garanti: false, status: 'Offert skickad', verkstad: 'Partner Malmö',
     felorsak: 'Fokusmotor.', offert: { atgard: 'Byte av fokusmotor', belopp: 6200, dagar: 14, skickad: dagar(17), svar: null },
@@ -72,7 +72,7 @@ const arenden = [
   { id: 'R-2026-0044', kund: 'Omar Haddad', modell: '907X 50C', serie: 'XX-000150', fel: 'Sökaren är suddig.', garanti: false, status: 'Felsökning', verkstad: 'Göteborg', felorsak: '', offert: null,
     historik: [[dagar(1), 'Felsökning', ''], [dagar(2), 'Mottagen', ''], [dagar(4), 'Anmäld', '']] },
 ];
-const NASTA = { 'Mottagen': ['Felsökning'], 'Felsökning': [], 'Under reparation': ['Klar för retur'], 'Klar för retur': ['Avslutad'] };
+const NASTA = { 'Felsökning': [], 'Under reparation': ['Klar för retur'], 'Klar för retur': ['Avslutad'] };
 let inloggad = null;
 
 // ---- hjälp ---------------------------------------------------------------
@@ -137,10 +137,10 @@ const vyer = {
     const a = hitta(id);
     const o = a.offert;
     return `<a href="#/kund">← Mina ärenden</a>
-      <h1>${esc(a.modell)} · ${esc(a.serie)}</h1><div class="vy">V-4 · Kund · US-1.3, US-1.4, US-1.5 · UC-4, UC-5</div>
+      <h1>${esc(a.modell)} · ${esc(a.serie)}</h1><div class="vy">V-4 · Kund · US-1.1, US-1.3, US-1.4, US-1.5, US-1.9 · UC-1, UC-4, UC-5</div>
       <div class="lada"><b>Status:</b> <span class="status">${a.status}</span>
         <p class="liten">${a.id} · Ditt fel: ${esc(a.fel)}</p>
-        ${a.status === 'Anmäld' ? '<p>Skicka kameran till: <b>Serviceverkstaden, Box 000, 400 00 Göteborg</b> (påhittad adress). Märk paketet med ärendenumret.</p>' : ''}
+        ${a.status === 'Anmäld' ? '<p>Skicka kameran till: <b>Serviceverkstaden, Box 000, 400 00 Göteborg</b> (påhittad adress). Skriv ärendenumret <b>' + a.id + '</b> på en lapp i paketet.</p><div class="knappar"><button onclick="window.print()">Skriv ut följesedel</button></div>' : ''}
         ${a.felorsak ? `<p><b>Teknikerns felorsak:</b> ${esc(a.felorsak)}</p>` : ''}
       </div>
       ${o ? `<div class="lada"><h2 style="margin-top:0">Offert</h2>
@@ -154,15 +154,16 @@ const vyer = {
   // V-5
   '/koordinator': () => {
     const f = window.filter || { status: '', verkstad: '' };
-    const nya = arenden.filter((a) => a.status === 'Anmäld' || (a.status === 'Mottagen' && !a.verkstad));
-    const gamla = arenden.filter((a) => a.offert && !a.offert.svar && (idag - new Date(a.offert.skickad)) / 864e5 > 14);
+    const nya = arenden.filter((a) => a.status === 'Mottagen');
+    const vantar = (a) => Math.round((idag - new Date(a.offert.skickad)) / 864e5);
+    const gamla = arenden.filter((a) => a.offert && !a.offert.svar).sort((x, y) => vantar(y) - vantar(x));
     const alla = arenden.filter((a) => (!f.status || a.status === f.status) && (!f.verkstad || a.verkstad === f.verkstad));
     const statusar = [...new Set(arenden.map((a) => a.status))];
     return `<h1>Inkorg</h1><div class="vy">V-5 · Koordinator · US-2.1, US-2.4, US-2.5</div>
-      <h2>Nya ärenden (${nya.length})</h2>
-      ${nya.length ? nya.map((a) => rad(a, '#/koordinator/' + a.id, ' · ' + esc(a.kund))).join('') : '<div class="tom">Inga nya ärenden.</div>'}
-      <h2>Offerter som väntat mer än 14 dagar (${gamla.length})</h2>
-      ${gamla.map((a) => rad(a, '#/koordinator/' + a.id, ` · ${esc(a.kund)} · skickad ${a.offert.skickad}`)).join('') || '<div class="tom">Inga.</div>'}
+      <h2>Mottagna ärenden att fördela (${nya.length})</h2>
+      ${nya.length ? nya.map((a) => rad(a, '#/koordinator/' + a.id, ' · ' + esc(a.kund))).join('') : '<div class="tom">Inga mottagna ärenden att fördela.</div>'}
+      <h2>Väntande offerter, längst väntan först (${gamla.length})</h2>
+      ${gamla.map((a) => rad(a, '#/koordinator/' + a.id, ` · ${esc(a.kund)} · <b>${vantar(a)} dagar</b>${vantar(a) >= 14 ? ' · över 14 dagar' : ''}`)).join('') || '<div class="tom">Inga.</div>'}
       <h2>Alla ärenden</h2>
       <div class="filter">
         <select onchange="window.filter={...(window.filter||{}),status:this.value};visa()"><option value="">Alla statusar</option>${statusar.map((s) => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
@@ -173,27 +174,29 @@ const vyer = {
   // V-6
   '/koordinator/:id': (id) => {
     const a = hitta(id);
-    const kanByta = !a.verkstad || ['Mottagen'].includes(a.status);
+    const kanByta = a.status === 'Mottagen' || (a.status === 'Felsökning' && !a.offert);
     return `<a href="#/koordinator">← Inkorg</a>
       <h1>${a.id} · ${esc(a.modell)}</h1><div class="vy">V-6 · Koordinator · US-2.2, US-2.3 · UC-2</div>
       <div class="lada"><b>Status:</b> <span class="status">${a.status}</span>
         <p>Kund: ${esc(a.kund)} · Serienummer ${esc(a.serie)}<br>Fel: ${esc(a.fel)}<br>Garanti: ${a.garanti ? 'ja' : 'nej'}</p>
-        ${a.status === 'Anmäld' ? `<button class="primar" onclick="mottagen('${a.id}')">Kameran har kommit – markera mottagen</button>` : ''}
+        ${a.status === 'Anmäld' ? `<p class="liten">Teknikern i Göteborg markerar normalt mottagen. Du kan göra det som reserv.</p><button onclick="mottagen('${a.id}')">Markera mottagen (reserv)</button>` : ''}
       </div>
       <div class="lada"><h2 style="margin-top:0">Verkstad</h2>
-        ${a.status === 'Anmäld' ? '<p class="liten">Markera kameran mottagen först.</p>' :
+        ${a.status === 'Anmäld' ? '<p class="liten">Kameran har inte kommit till Göteborg än.</p>' :
           kanByta ? `<select id="verkstad"><option value="">Välj verkstad…</option>${VERKSTADER.map((v) => `<option ${a.verkstad === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
             <div id="felruta" class="fel"></div><div class="knappar"><button class="primar" onclick="fordela('${a.id}')">Spara</button></div>`
-          : `<p>${a.verkstad} <span class="liten">(teknikern har börjat, går inte att byta)</span></p>`}
+          : `<p>${a.verkstad} <span class="liten">(offert skriven, går inte att byta)</span></p>`}
       </div>
       <h2>Historik</h2>${historik(a)}`;
   },
 
   // V-7
   '/tekniker': () => {
-    const mina = arenden.filter((a) => a.verkstad === ROLLER.tekniker.verkstad);
-    return `<h1>Verkstadens ärenden · Göteborg</h1><div class="vy">V-7 · Tekniker · US-3.1 · (ärenden på andra verkstäder syns inte, MB-2)</div>
-      ${mina.length ? mina.map((a) => rad(a, '#/tekniker/' + a.id, ' · ' + esc(a.kund))).join('') : '<div class="tom">Inga ärenden på din verkstad.</div>'}`;
+    const sok = (window.sok || '').trim().toUpperCase();
+    const mina = arenden.filter((a) => a.verkstad === ROLLER.tekniker.verkstad && (!sok || a.id.includes(sok)));
+    return `<h1>Verkstadens ärenden · Göteborg</h1><div class="vy">V-7 · Tekniker · US-3.1, US-2.3 · (ärenden på andra verkstäder syns inte, MB-2)</div>
+      <div class="filter"><input id="sok" placeholder="Sök ärendenummer, t.ex. R-2026-0043" value="${esc(window.sok || '')}" onchange="window.sok=this.value;visa()"></div>
+      ${mina.length ? mina.map((a) => rad(a, '#/tekniker/' + a.id, ' · ' + esc(a.kund))).join('') : (sok ? '<div class="tom">Inget ärende med det numret på din verkstad.</div>' : '<div class="tom">Inga ärenden på din verkstad.</div>')}`;
   },
   // V-8
   '/tekniker/:id': (id) => {
@@ -201,10 +204,11 @@ const vyer = {
     if (!a || a.verkstad !== ROLLER.tekniker.verkstad) return `<h1>404</h1><p>Ärendet finns inte.</p><p class="liten">MB-2: ett ärende på en annan verkstad svarar som om det inte fanns.</p>`;
     const nasta = NASTA[a.status] || [];
     return `<a href="#/tekniker">← Verkstadens ärenden</a>
-      <h1>${a.id} · ${esc(a.modell)}</h1><div class="vy">V-8 · Tekniker · US-3.2, US-3.3 · UC-3, UC-6</div>
+      <h1>${a.id} · ${esc(a.modell)}</h1><div class="vy">V-8 · Tekniker · US-2.3, US-3.2, US-3.3 · UC-2, UC-3, UC-6</div>
       <div class="lada"><b>Status:</b> <span class="status">${a.status}</span>
         <p>Kund: ${esc(a.kund)} · Serienummer ${esc(a.serie)}<br>Kundens beskrivning: ${esc(a.fel)}<br>Garanti enligt kunden: ${a.garanti ? 'ja' : 'nej'}</p>
       </div>
+      ${a.status === 'Anmäld' ? `<div class="lada"><p>Har paketet kommit?</p><button class="primar" onclick="mottagen('${a.id}')">Kameran har kommit – markera mottagen</button></div>` : ''}
       ${a.status === 'Felsökning' ? `<div class="lada"><h2 style="margin-top:0">Skriv offert</h2>
         <label>Felorsak (syns för kunden)</label><textarea id="orsak"></textarea>
         <label>Åtgärd</label><input id="atgard" placeholder="t.ex. byte av slutarenhet">
@@ -234,7 +238,7 @@ function skickaAnmalan() {
   if (garanti && !inkop) fels.push('Inköpsdatum krävs vid garanti.');
   if (fels.length) { $('#felruta').innerHTML = fels.join('<br>'); return; }
   const id = 'R-2026-00' + (nr++);
-  arenden.unshift({ id, kund: ROLLER.kund.namn, modell: $('#modell').value, serie, fel, garanti, status: 'Anmäld', verkstad: null, felorsak: '', offert: null, historik: [[idag.toISOString().slice(0, 10), 'Anmäld', '']] });
+  arenden.unshift({ id, kund: ROLLER.kund.namn, modell: $('#modell').value, serie, fel, garanti, status: 'Anmäld', verkstad: 'Göteborg', felorsak: '', offert: null, historik: [[idag.toISOString().slice(0, 10), 'Anmäld', '']] });
   gaTill('#/kund/' + id);
 }
 function svara(id, svar) {

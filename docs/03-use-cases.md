@@ -28,6 +28,7 @@ flowchart LR
     Kund --- UC4
     Koordinator --- UC0
     Koordinator --- UC2
+    UC2 --- Tekniker
     Koordinator --- UC5
     UC0 --- Tekniker
     UC6 --- Tekniker
@@ -39,7 +40,7 @@ flowchart LR
 |---|---|---|
 | UC-0 Logga in | Alla | US-4.1, US-4.2, MB-5 |
 | UC-1 Anmäla reparation | Kund | US-1.1 |
-| UC-2 Ta emot och fördela ärende | Koordinator | US-2.1, US-2.2, US-2.3, US-2.4 |
+| UC-2 Ta emot och fördela ärende | Tekniker (Göteborg), Koordinator | US-2.1, US-2.2, US-2.3, US-2.4 |
 | UC-3 Skriva offert | Tekniker | US-3.3 |
 | UC-4 Besvara offert | Kund | US-1.4, US-2.5 |
 | UC-5 Följa ärende | Kund (och Koordinator) | US-1.2, US-1.3, US-1.5, US-1.6 |
@@ -47,13 +48,13 @@ flowchart LR
 
 ## Ärendets statusar
 
-Use casen flyttar ärendet mellan de här statusarna (A-1, A-3, A-4):
+Use casen flyttar ärendet mellan de här statusarna (A-1, A-3, A-4, A-11):
 
 ```mermaid
 stateDiagram-v2
     [*] --> Anmäld: UC-1
-    Anmäld --> Mottagen: UC-2 (koordinator)
-    Mottagen --> Felsökning: UC-2 fördelat, UC-6 (tekniker)
+    Anmäld --> Mottagen: UC-2 (tekniker i Göteborg, koordinator som reserv)
+    Mottagen --> Felsökning: UC-2 fördelat (koordinator)
     Felsökning --> OffertSkickad: UC-3
     OffertSkickad --> UnderReparation: UC-4 godkänd
     OffertSkickad --> KlarForRetur: UC-4 nekad, skickas tillbaka oreparerad
@@ -71,7 +72,7 @@ stateDiagram-v2
 | **Aktör** | Kund |
 | **Mål** | Få in kameran på reparation och få ett ärende att följa. |
 | **Förvillkor** | Kunden är inloggad (UC-0). |
-| **Slutvillkor** | Ett ärende med status *Anmäld* finns och syns i kundens lista och i koordinatorns inkorg. |
+| **Slutvillkor** | Ett ärende med status *Anmäld* finns, ligger på verkstaden i Göteborg (A-11) och syns i kundens lista. |
 
 **Huvudflöde**
 
@@ -80,7 +81,7 @@ stateDiagram-v2
 3. Kunden anger om hen tror att det är ett garantiärende, och i så fall inköpsdatum.
 4. Kunden skickar anmälan.
 5. Systemet skapar ärendet med status *Anmäld* och ett ärendenummer.
-6. Systemet visar ärendet och en text om vart kameran ska skickas (A-1).
+6. Systemet visar ärendenumret och adressen till verkstaden i Göteborg, och ber kunden skriva numret på en lapp i paketet (A-1, A-11, ny fråga 2).
 
 **Alternativa flöden**
 
@@ -99,24 +100,26 @@ stateDiagram-v2
 
 | | |
 |---|---|
-| **Aktör** | Koordinator |
+| **Aktör** | Tekniker i Göteborg (tar emot), Koordinator (fördelar) |
 | **Mål** | Kameran ska hamna hos rätt verkstad. |
-| **Förvillkor** | Koordinatorn är inloggad. Ärendet har status *Anmäld*. |
-| **Slutvillkor** | Ärendet har status *Mottagen* och är tilldelat en verkstad, som nu ser det. |
+| **Förvillkor** | Ärendet har status *Anmäld* och ligger på verkstaden i Göteborg, där alla nya ärenden hamnar (A-11). |
+| **Slutvillkor** | Ärendet har status *Felsökning* och ligger på den verkstad som ska laga kameran. |
 
 **Huvudflöde**
 
-1. Koordinatorn öppnar inkorgen med nya ärenden.
-2. Koordinatorn öppnar ett ärende och ser kamera, felbeskrivning och garanti.
-3. När paketet har kommit markerar koordinatorn kameran *Mottagen* (A-1).
-4. Koordinatorn väljer verkstad: Göteborg eller en servicepartner (A-9).
-5. Systemet sparar valet, och ärendet syns hos verkstadens tekniker.
-6. Kunden ser den nya statusen (UC-5).
+1. Paketet kommer till Göteborg. Teknikern söker på ärendenumret från lappen i paketet.
+2. Teknikern markerar ärendet *Mottagen* (A-1).
+3. Ärendet syns i koordinatorns inkorg.
+4. Koordinatorn öppnar ärendet och ser kamera, felbeskrivning och garanti.
+5. Koordinatorn bestämmer verkstad: Göteborg eller en servicepartner (A-9).
+6. Systemet sätter status *Felsökning*. Valdes en partner flyttas ärendet dit och försvinner från Göteborg, och koordinatorn skickar paketet vidare (A-11).
+7. Kunden ser den nya statusen (UC-5).
 
 **Alternativa flöden**
 
-- **3a. Kameran har inte kommit än:** koordinatorn lämnar ärendet som *Anmält* och går tillbaka till inkorgen.
-- **4a. Fel verkstad:** så länge teknikern inte har börjat felsöka kan koordinatorn välja en annan verkstad. Ärendet försvinner då från den första verkstaden.
+- **1a. Teknikern hinner inte:** koordinatorn markerar ärendet *Mottagen* i stället (A-1).
+- **1b. Lapp med ärendenummer saknas:** teknikern söker inte fram något ärende och lämnar paketet till koordinatorn, som letar fram ärendet med kundens namn eller serienummer.
+- **5a. Fel verkstad:** så länge teknikern på verkstaden inte har skrivit offert kan koordinatorn flytta ärendet till en annan verkstad. Ärendet försvinner då från den första.
 
 **Felflöden**
 
@@ -174,7 +177,7 @@ stateDiagram-v2
 **Alternativa flöden**
 
 - **2a. Kunden nekar:** kunden väljer *Neka offert*. Systemet sätter status *Klar för retur*, och kameran skickas tillbaka oreparerad (A-4).
-- **2b. Kunden svarar inte:** efter 14 dagar syns ärendet i koordinatorns lista över offerter som väntar, och koordinatorn påminner kunden (A-4, US-2.5).
+- **2b. Kunden svarar inte:** ärendet står i koordinatorns lista över väntande offerter, som är sorterad med längst väntan överst. Koordinatorn kontaktar kunden innan 14 dagar har gått (A-4, US-2.5).
 
 **Felflöden**
 

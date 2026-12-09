@@ -30,7 +30,7 @@ erDiagram
         guid Id PK
         string Arendenummer "t.ex. R-2026-0042"
         guid KundId FK
-        guid VerkstadId FK "null tills fördelat"
+        guid VerkstadId FK "Göteborg från start (A-11)"
         string Modell
         string Serienummer
         string Felbeskrivning
@@ -66,6 +66,7 @@ erDiagram
 
 - Ett ärende har en kamera (A-5), så kameran är fält på ärendet och ingen egen tabell.
 - Tekniker i Göteborg och hos partner är samma roll med olika verkstad (A-8). Därför räcker en `VerkstadId` på användaren för att avgöra vad teknikern får se.
+- Ett nytt ärende får `VerkstadId` = Göteborg direkt (A-11), eftersom alla paket kommer dit. Då ser teknikerna i Göteborg ärendet och kan markera det mottaget utan någon specialregel, och en partner ser bara det som koordinatorn har flyttat dit.
 - Historiken är en egen tabell, så att kunden ser varje steg (US-1.3) och mätvärdena kan räknas fram ur den.
 
 ## Arkitektur
@@ -106,11 +107,12 @@ flowchart LR
 | GET | `/api/arenden/{id}` | Kund (egna), Tekniker (verkstadens), Koordinator (alla) | US-1.3, MB-1, MB-2 | 401, 404 |
 | POST | `/api/arenden/{id}/offert/svar` | Kund (egna) | US-1.4, MB-3, MB-4 | 400, 403, 404, 409 |
 | GET | `/api/arenden?status=&verkstadId=` | Koordinator | US-2.1, US-2.4 | 401, 403 |
-| GET | `/api/arenden/vantande-offerter?dagar=14` | Koordinator | US-2.5 | 401, 403 |
-| POST | `/api/arenden/{id}/mottagen` | Koordinator | US-2.3 | 403, 404, 409 |
+| GET | `/api/arenden/vantande-offerter` (sorterad, längst väntan först) | Koordinator | US-2.5 | 401, 403 |
+| POST | `/api/arenden/{id}/mottagen` | Tekniker (verkstadens), Koordinator | US-2.3, MB-2 | 403, 404, 409 |
 | PUT | `/api/arenden/{id}/verkstad` | Koordinator | US-2.2 | 400, 403, 404, 409 |
 | GET | `/api/verkstader` | Koordinator | US-2.2 | 401, 403 |
-| GET | `/api/verkstad/arenden` | Tekniker | US-3.1, MB-2 | 401, 403 |
+| GET | `/api/verkstad/arenden?nummer=` | Tekniker | US-3.1, US-2.3, MB-2 | 401, 403 |
+| GET | `/api/arenden/{id}/foljesedel` | Kund (egna) | US-1.9, MB-1 | 401, 404, 409 |
 | POST | `/api/arenden/{id}/status` | Tekniker (verkstadens) | US-3.2, MB-2, MB-3 | 400, 403, 404, 409 |
 | POST | `/api/arenden/{id}/offert` | Tekniker (verkstadens) | US-3.3, MB-2 | 400, 403, 404, 409 |
 
@@ -126,8 +128,9 @@ flowchart LR
 | Anmäla reparation | ✅ | ❌ | ❌ |
 | Se ett ärende | ✅ egna | ✅ verkstadens | ✅ alla |
 | Lista ärenden | ✅ egna | ✅ verkstadens | ✅ alla, med filter |
-| Markera mottagen | ❌ | ❌ | ✅ |
+| Markera mottagen | ❌ | ✅ verkstadens, status *Anmäld* (i praktiken Göteborg, A-11) | ✅ (reserv, A-1) |
 | Fördela till verkstad | ❌ | ❌ | ✅ |
+| Skriva ut följesedel | ✅ egna, status *Anmäld* | ❌ | ❌ |
 | Ändra status | ❌ | ✅ verkstadens, bara tillåtna steg | ❌ (Won't i v1) |
 | Skriva offert | ❌ | ✅ verkstadens | ❌ |
 | Godkänna eller neka offert | ✅ egna | ❌ (MB-4) | ❌ |

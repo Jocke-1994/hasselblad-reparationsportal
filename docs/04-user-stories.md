@@ -35,7 +35,6 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 | US-3.1 | Se min verkstads ärenden | E3 | Tekniker | Must | S | UC-6 | V-7 |
 | US-3.2 | Uppdatera status med kommentar | E3 | Tekniker | Must | M | UC-6 | V-8 |
 | US-3.3 | Skriva offert | E3 | Tekniker | Must | M | UC-3 | V-8 |
-| US-3.4 | Markera garantiärende utan offert | E3 | Tekniker | Should | S | UC-3 | V-8 |
 | US-4.1 | Logga in med min roll | E4 | Alla | Must | M | UC-0 | V-1 |
 | US-4.2 | Skapa kundkonto | E4 | Kund | Must | S | UC-0 | V-1 |
 | US-1.7 | Betala reparationen i portalen | E1 | Kund | Won't | – | – | – |
@@ -166,12 +165,7 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 - **Givet** ett ärende i *Felsökning*, **när** jag skickar en offert med belopp 4 500 kr, **så** får ärendet status *Offert skickad* och kunden ser beloppet.
 - **Givet** att beloppet är negativt eller tomt, **när** jag skickar, **så** sparas inget.
 - **Givet** att en offert redan finns, **när** jag försöker skicka en till, **så** visas den befintliga.
-
-### US-3.4 Markera garantiärende utan offert · Should · S
-
-**Som** tekniker **vill jag** markera att garantin täcker reparationen **så att** kunden inte behöver godkänna något.
-
-- **Givet** ett ärende i *Felsökning* där kunden angett garanti, **när** jag markerar garanti, **så** går ärendet direkt till *Under reparation* utan offert.
+- **Givet** ett ärende där garantin gäller, **när** jag kryssar i *Täcks av garantin* och skickar, **så** blir beloppet 0 kr, ärendet får status *Offert skickad* och kunden godkänner eller avböjer som vanligt (kundsvar 3).
 
 ---
 
@@ -198,6 +192,8 @@ Varje story har ett id (`US-<epic>.<nr>`), en prioritet enligt MoSCoW, en storle
 - **US-1.7 Betala i portalen.** Caset: inga riktiga betalningar, offerter är bara siffror.
 - **US-2.6 Boka frakt i portalen.** A-1: kunden skickar själv.
 - **US-1.8 Flera kameror i ett ärende.** A-5: ett ärende per enhet.
+
+**Struken:** US-3.4 *Markera garantiärende utan offert* (2026-12-09). Kunden svarade på fråga 3 att det alltid ska gå ut en offert, även vid garanti (0 kr). Garanti är nu ett kryss i US-3.3.
 
 ---
 

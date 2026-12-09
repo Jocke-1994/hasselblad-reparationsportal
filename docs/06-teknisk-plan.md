@@ -112,7 +112,7 @@ flowchart LR
 | GET | `/api/verkstader` | Koordinator | US-2.2 | 401, 403 |
 | GET | `/api/verkstad/arenden` | Tekniker | US-3.1, MB-2 | 401, 403 |
 | POST | `/api/arenden/{id}/status` | Tekniker (verkstadens) | US-3.2, MB-2, MB-3 | 400, 403, 404, 409 |
-| POST | `/api/arenden/{id}/offert` | Tekniker (verkstadens) | US-3.3, US-3.4, MB-2 | 400, 403, 404, 409 |
+| POST | `/api/arenden/{id}/offert` | Tekniker (verkstadens) | US-3.3, MB-2 | 400, 403, 404, 409 |
 
 409 betyder att ärendet har fel status för åtgärden, till exempel en offert som redan är besvarad.
 

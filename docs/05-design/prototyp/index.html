@@ -62,8 +62,8 @@ const arenden = [
     felorsak: 'Slitet slutarblad.', offert: { atgard: 'Byte av slutarenhet, kalibrering', belopp: 4500, dagar: 10, skickad: dagar(2), svar: null },
     historik: [[dagar(2), 'Offert skickad', 'Offerten är klar, se nedan.'], [dagar(5), 'Felsökning', 'Vi har börjat felsöka.'], [dagar(7), 'Mottagen', ''], [dagar(9), 'Anmäld', '']] },
   { id: 'R-2026-0038', kund: 'Elin Bergström', modell: '907X 50C', serie: 'XX-000087', fel: 'Skärmen blinkar.', garanti: true, status: 'Under reparation', verkstad: 'Partner Stockholm',
-    felorsak: 'Glappkontakt i skärmkabeln.', offert: null,
-    historik: [[dagar(3), 'Under reparation', 'Täcks av garantin.'], [dagar(6), 'Felsökning', ''], [dagar(8), 'Mottagen', ''], [dagar(12), 'Anmäld', '']] },
+    felorsak: 'Glappkontakt i skärmkabeln.', offert: { atgard: 'Byte av skärmkabel (garanti)', belopp: 0, dagar: 7, skickad: dagar(4), svar: 'godkänt' },
+    historik: [[dagar(3), 'Under reparation', 'Kunden godkände offerten.'], [dagar(4), 'Offert skickad', 'Täcks av garantin, 0 kr.'], [dagar(6), 'Felsökning', ''], [dagar(8), 'Mottagen', ''], [dagar(12), 'Anmäld', '']] },
   { id: 'R-2026-0043', kund: 'Kalle Nyström', modell: 'X1D II 50C', serie: 'XX-000311', fel: 'Startar inte efter regn.', garanti: false, status: 'Anmäld', verkstad: null, felorsak: '', offert: null,
     historik: [[dagar(1), 'Anmäld', '']] },
   { id: 'R-2026-0039', kund: 'Sara Ek', modell: 'X2D 100C', serie: 'XX-000202', fel: 'Autofokus missar.', garanti: false, status: 'Offert skickad', verkstad: 'Partner Malmö',
@@ -201,18 +201,19 @@ const vyer = {
     if (!a || a.verkstad !== ROLLER.tekniker.verkstad) return `<h1>404</h1><p>Ärendet finns inte.</p><p class="liten">MB-2: ett ärende på en annan verkstad svarar som om det inte fanns.</p>`;
     const nasta = NASTA[a.status] || [];
     return `<a href="#/tekniker">← Verkstadens ärenden</a>
-      <h1>${a.id} · ${esc(a.modell)}</h1><div class="vy">V-8 · Tekniker · US-3.2, US-3.3, US-3.4 · UC-3, UC-6</div>
+      <h1>${a.id} · ${esc(a.modell)}</h1><div class="vy">V-8 · Tekniker · US-3.2, US-3.3 · UC-3, UC-6</div>
       <div class="lada"><b>Status:</b> <span class="status">${a.status}</span>
         <p>Kund: ${esc(a.kund)} · Serienummer ${esc(a.serie)}<br>Kundens beskrivning: ${esc(a.fel)}<br>Garanti enligt kunden: ${a.garanti ? 'ja' : 'nej'}</p>
       </div>
       ${a.status === 'Felsökning' ? `<div class="lada"><h2 style="margin-top:0">Skriv offert</h2>
         <label>Felorsak (syns för kunden)</label><textarea id="orsak"></textarea>
         <label>Åtgärd</label><input id="atgard" placeholder="t.ex. byte av slutarenhet">
-        <label>Belopp (kr)</label><input id="belopp" type="number" min="0">
+        <label><input type="checkbox" id="garantiOffert" style="width:auto" onchange="$('#belopp').value=this.checked?0:'';$('#belopp').disabled=this.checked" ${a.garanti ? 'checked' : ''}> Täcks av garantin (0 kr)</label>
+        <label>Belopp (kr)</label><input id="belopp" type="number" min="0" ${a.garanti ? 'value="0" disabled' : ''}>
         <label>Beräknad tid (dagar)</label><input id="tid" type="number" min="1" value="10">
         <div id="felruta" class="fel"></div>
         <div class="knappar"><button class="primar" onclick="offert('${a.id}')">Skicka offert</button>
-        ${a.garanti ? `<button onclick="garanti('${a.id}')">Garanti – reparera utan offert</button>` : ''}</div></div>` : ''}
+        </div></div>` : ''}
       ${a.status === 'Offert skickad' ? '<div class="lada">Väntar på kundens svar. Bara kunden kan godkänna offerten (MB-4).</div>' : ''}
       ${nasta.length ? `<div class="lada"><h2 style="margin-top:0">Uppdatera status</h2>
         <select id="nyStatus">${nasta.map((s) => `<option>${s}</option>`).join('')}</select>
@@ -254,9 +255,8 @@ function offert(id) {
   if ($('#belopp').value === '' || belopp < 0 || !orsak || !atgard) { $('#felruta').textContent = 'Fyll i felorsak, åtgärd och ett belopp som inte är negativt.'; return; }
   const a = hitta(id); a.felorsak = orsak;
   a.offert = { atgard, belopp, dagar: Number($('#tid').value) || 10, skickad: idag.toISOString().slice(0, 10), svar: null };
-  logg(a, 'Offert skickad', 'Offerten är klar.'); visa();
+  logg(a, 'Offert skickad', belopp === 0 && $('#garantiOffert').checked ? 'Täcks av garantin, 0 kr.' : 'Offerten är klar.'); visa();
 }
-function garanti(id) { const a = hitta(id); a.felorsak = $('#orsak').value.trim() || 'Täcks av garantin.'; logg(a, 'Under reparation', 'Reparationen täcks av garantin.'); visa(); }
 function nyStatus(id) { logg(hitta(id), $('#nyStatus').value, $('#kommentar').value.trim()); visa(); }
 
 // ---- router --------------------------------------------------------------

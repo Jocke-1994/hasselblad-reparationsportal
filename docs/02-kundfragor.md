@@ -50,6 +50,7 @@ A-1. Teknikern markerar som mottagen, SK har det inte som primär arbetsuppgift 
 A-4. Ärenden som närmar sig 14 dagar är "should". 
 Ny fråga 2. Ärendenummer, adress och sökning på ärendenummer är Must. Följesedel är Should.
 A-11. Alla paket skickas till Göteborg, SK skickar vidare vid behov enligt rutin. 
+Fråga 3. Alltid offert, även vid garanti (0 kr). US-3.4 struken, garanti blir ett kryss i US-3.3.
 
 Till Jo.
 - Hur många mail om status på ärenden får ni per vecka? 

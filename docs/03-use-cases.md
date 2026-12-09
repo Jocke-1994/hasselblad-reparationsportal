@@ -40,7 +40,7 @@ flowchart LR
 | UC-0 Logga in | Alla | US-4.1, US-4.2, MB-5 |
 | UC-1 Anmäla reparation | Kund | US-1.1 |
 | UC-2 Ta emot och fördela ärende | Koordinator | US-2.1, US-2.2, US-2.3, US-2.4 |
-| UC-3 Skriva offert | Tekniker | US-3.3, US-3.4 |
+| UC-3 Skriva offert | Tekniker | US-3.3 |
 | UC-4 Besvara offert | Kund | US-1.4, US-2.5 |
 | UC-5 Följa ärende | Kund (och Koordinator) | US-1.2, US-1.3, US-1.5, US-1.6 |
 | UC-6 Uppdatera status | Tekniker | US-3.1, US-3.2 |
@@ -55,7 +55,6 @@ stateDiagram-v2
     Anmäld --> Mottagen: UC-2 (koordinator)
     Mottagen --> Felsökning: UC-2 fördelat, UC-6 (tekniker)
     Felsökning --> OffertSkickad: UC-3
-    Felsökning --> UnderReparation: UC-3 garanti, ingen offert
     OffertSkickad --> UnderReparation: UC-4 godkänd
     OffertSkickad --> KlarForRetur: UC-4 nekad, skickas tillbaka oreparerad
     UnderReparation --> KlarForRetur: UC-6
@@ -145,7 +144,7 @@ stateDiagram-v2
 
 **Alternativa flöden**
 
-- **3a. Garantiärende:** teknikern markerar att reparationen täcks av garantin. Ingen offert behövs, och status går direkt till *Under reparation*.
+- **3a. Garantiärende:** teknikern kryssar i *Täcks av garantin*, och offerten blir 0 kr. Kunden godkänner eller avböjer som vanligt (kundsvar 3).
 - **3b. Går inte att laga:** teknikern skriver det i felorsaken och skickar en offert på 0 kr för retur. Kunden godkänner eller nekar som vanligt.
 
 **Felflöden**

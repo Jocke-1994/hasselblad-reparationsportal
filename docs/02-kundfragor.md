@@ -50,3 +50,10 @@ A-1. Teknikern markerar som mottagen, SK har det inte som primär arbetsuppgift 
 A-4. Ärenden som närmar sig 14 dagar är "should". 
 Ny fråga 2. Ärendenummer, adress och sökning på ärendenummer är Must. Följesedel är Should.
 A-11. Alla paket skickas till Göteborg, SK skickar vidare vid behov enligt rutin. 
+
+Till Jo.
+- Hur många mail om status på ärenden får ni per vecka? 
+- Om status ändras, ska en notis gå ut till kund? Om ja, hur?
+- För bekräftelse, alla paket går till Göteborg, service koordinator ska sen skicka vidare paketen till rätt plats?
+- För att kunna se en skillnad, hur lång tid tar det idag från att utrustning skickas, till att en offert går ut? Hur lång tid borde det ta?
+- 

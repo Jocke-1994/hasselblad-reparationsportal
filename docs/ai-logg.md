@@ -11,6 +11,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-06 | 02 Kundfrågor | Kunden hade inte svarat. AI föreslog att göra varje fråga till ett uttalat antagande, och skrev utkast till antagandena och vad de ändrar. | Frågorna är mina. Jag beslutade att gå vidare med antaganden. |
 | 2026-12-06 | 03–06 | Skrev utkast till use cases, user stories med acceptanskriterier och missbruksberättelser, teknisk plan (ER-diagram, arkitektur, endpoints, behörighetsmatris, mätvärden) och den klickbara prototypen i HTML. | Gick igenom utkasten och fick varje val förklarat. |
 | 2026-12-06 | GitHub Project | Skapade epics och story-issues med fält och sub-issues via `gh`. | Skapade projektet, fälten och iterationerna. Gjorde vyerna och slog på automatiseringarna. |
+| 2026-12-07 | 02 Kundfrågor | Formulerade ny fråga 2 (följesedel eller annan koppling mellan paket och ärende). | Ställde frågan till kunden och beslutade prioriteringen utifrån svaret. |
 
 ## Vad jag tar med mig
 

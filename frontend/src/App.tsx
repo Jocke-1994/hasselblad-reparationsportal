@@ -2,7 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { startsida } from './auth/startsida'
 import { Skyddad } from './komponenter/Skyddad'
+import { Anmald } from './sidor/Anmald'
 import { LoggaIn } from './sidor/LoggaIn'
+import { NyAnmalan } from './sidor/NyAnmalan'
 import { Inkorg, MinaArenden, VerkstadensArenden } from './sidor/Startsidor'
 
 function Sidhuvud() {
@@ -35,6 +37,8 @@ export default function App() {
             <Route path="/" element={<Start />} />
             <Route path="/logga-in" element={<LoggaIn />} />
             <Route path="/kund" element={<Skyddad roll="Kund"><MinaArenden /></Skyddad>} />
+            <Route path="/kund/ny" element={<Skyddad roll="Kund"><NyAnmalan /></Skyddad>} />
+            <Route path="/kund/anmald" element={<Skyddad roll="Kund"><Anmald /></Skyddad>} />
             <Route path="/tekniker" element={<Skyddad roll="Tekniker"><VerkstadensArenden /></Skyddad>} />
             <Route path="/koordinator" element={<Skyddad roll="Koordinator"><Inkorg /></Skyddad>} />
             <Route path="*" element={<Start />} />

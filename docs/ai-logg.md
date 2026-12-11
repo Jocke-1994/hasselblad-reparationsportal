@@ -14,6 +14,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-07 | 02 Kundfrågor | Formulerade ny fråga 2 (följesedel eller annan koppling mellan paket och ärende). | Ställde frågan till kunden och beslutade prioriteringen utifrån svaret. |
 | 2026-12-09 | Del B: skelett | Skrev projektskelettet (lager, EF Core med SQLite, ProblemDetails, React + Vite, testprojekt och CI) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-11 | Del B: US-4.1 | Skrev inloggningen (Identity, JWT, testkonton, inloggningssida och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
+| 2026-12-11 | Del B: US-1.1 | Skrev anmälan (ärende med nummer och historik, API, formulär, kvitto och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 
 ## Vad jag tar med mig
 

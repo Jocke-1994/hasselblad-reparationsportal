@@ -16,6 +16,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-11 | Del B: US-4.1 | Skrev inloggningen (Identity, JWT, testkonton, inloggningssida och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-11 | Del B: US-1.1 | Skrev anmälan (ärende med nummer och historik, API, formulär, kvitto och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-11 | Del B: US-1.2 | Skrev listan Mina ärenden (API, sida med tomt läge och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
+| 2026-12-11 | Del B: US-1.3 | Skrev ärendets sida (API med 404 för andras ärenden, historik, felorsak och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 
 ## Vad jag tar med mig
 

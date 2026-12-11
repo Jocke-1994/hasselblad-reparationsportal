@@ -39,6 +39,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         modelBuilder.Entity<Arende>(e =>
         {
             e.ToTable("Arenden");
+            // Id:t skapas i domänen (Arende.Anmal). Utan det här tror EF att ett ärende med id redan finns.
+            e.Property(a => a.Id).ValueGeneratedNever();
             e.Ignore(a => a.Arendenummer);
             // Unikt nummer per år. Om två anmälningar får samma nummer samtidigt stoppar databasen den ena.
             e.HasIndex(a => new { a.Ar, a.Lopnummer }).IsUnique();
@@ -59,6 +61,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         modelBuilder.Entity<Statushandelse>(e =>
         {
             e.ToTable("Statushandelser");
+            // Id:t skapas i domänen när status byts. Annars tror EF att en ny rad med id redan finns och gör UPDATE.
+            e.Property(h => h.Id).ValueGeneratedNever();
             e.Property(h => h.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(h => h.Kommentar).HasMaxLength(1000);
             e.Property(h => h.Tid).HasConversion(tidSomTal);

@@ -13,6 +13,21 @@ public class Arende
     /// <summary>Formatet på ärendenumret, t.ex. R-2026-0042. Används också när listor hämtar bara år och löpnummer.</summary>
     public static string Nummer(int ar, int lopnummer) => $"R-{ar}-{lopnummer:D4}";
 
+    /// <summary>
+    /// Tolkar ett ärendenummer som någon har skrivit av från en lapp. Tål små bokstäver, mellanslag runt
+    /// och att nollorna saknas (r-2026-43). Ger false om texten inte ser ut som ett ärendenummer.
+    /// </summary>
+    public static bool TolkaNummer(string? text, out int ar, out int lopnummer)
+    {
+        ar = lopnummer = 0;
+        var delar = (text ?? string.Empty).Trim().Split('-');
+        return delar.Length == 3
+            && delar[0].Equals("R", StringComparison.OrdinalIgnoreCase)
+            && delar[1].Length == 4 && int.TryParse(delar[1], out ar)
+            && delar[2].Length is > 0 and <= 6 && int.TryParse(delar[2], out lopnummer)
+            && lopnummer > 0;
+    }
+
     public Guid KundId { get; private set; }
     public Guid VerkstadId { get; private set; }
     public Verkstad? Verkstad { get; private set; }
@@ -71,17 +86,39 @@ public class Arende
             Garanti = garanti,
             // Utan garanti behövs inget datum, så det sparas inte heller.
             Inkopsdatum = garanti ? inkopsdatum : null,
-            Status = ArendeStatus.Anmald,
             Skapad = nu,
         };
-        arende._historik.Add(new Statushandelse
-        {
-            Id = Guid.NewGuid(),
-            ArendeId = arende.Id,
-            Status = ArendeStatus.Anmald,
-            AndradAv = kundId,
-            Tid = nu,
-        });
+        arende.BytStatus(ArendeStatus.Anmald, string.Empty, kundId, nu);
         return arende;
     }
+
+    /// <summary>
+    /// UC-2 steg 2: paketet har kommit till Göteborg. Teknikern markerar det, eller koordinatorn som reserv (A-1).
+    /// Går bara när ärendet är Anmält, så att samma paket inte kan tas emot två gånger.
+    /// </summary>
+    /// <exception cref="StatusFel">Om ärendet inte har status Anmäld.</exception>
+    public void MarkeraMottagen(Guid av, DateTimeOffset nu)
+    {
+        if (Status != ArendeStatus.Anmald)
+        {
+            throw new StatusFel("Ärendet är redan mottaget.");
+        }
+        BytStatus(ArendeStatus.Mottagen, "Kameran har kommit fram.", av, nu);
+    }
+
+    /// <summary>Byter status och sparar ändringen i historiken. Alla statusbyten går hit, så att historiken alltid stämmer.</summary>
+    private void BytStatus(ArendeStatus ny, string kommentar, Guid av, DateTimeOffset nu)
+    {
+        Status = ny;
+        _historik.Add(new Statushandelse
+        {
+            Id = Guid.NewGuid(),
+            ArendeId = Id,
+            Status = ny,
+            Kommentar = kommentar,
+            AndradAv = av,
+            Tid = nu,
+        });
+    }
+
 }

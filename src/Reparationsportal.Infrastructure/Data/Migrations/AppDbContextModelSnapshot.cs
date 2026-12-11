@@ -221,7 +221,6 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
             modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Arende", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Ar")
@@ -284,7 +283,6 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
             modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Statushandelse", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("AndradAv")

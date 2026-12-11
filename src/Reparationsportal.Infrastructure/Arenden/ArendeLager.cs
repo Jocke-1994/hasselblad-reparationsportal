@@ -46,6 +46,44 @@ public class ArendeLager(AppDbContext db) : IArendeLager
             .ToList();
     }
 
+    public async Task<IReadOnlyList<VerkstadRad>> SokPaNummerAsync(int ar, int lopnummer, Synlighet synlighet)
+    {
+        var rader = await Synliga(synlighet)
+            .Where(a => a.Ar == ar && a.Lopnummer == lopnummer)
+            .Join(db.Users, a => a.KundId, u => u.Id,
+                (a, u) => new { a.Id, a.Ar, a.Lopnummer, a.Modell, a.Serienummer, a.Status, a.Skapad, u.Namn })
+            .ToListAsync();
+        return rader
+            .Select(a => new VerkstadRad(a.Id, Arende.Nummer(a.Ar, a.Lopnummer), a.Modell, a.Serienummer, a.Status, a.Skapad, a.Namn))
+            .ToList();
+    }
+
+    public async Task<(Arende Arende, string KundNamn)?> HamtaForPersonalAsync(Guid arendeId, Synlighet synlighet)
+    {
+        var hittat = await Synliga(synlighet)
+            .AsNoTracking()
+            .Include(a => a.Historik)
+            .Include(a => a.Verkstad)
+            .Where(a => a.Id == arendeId)
+            .Join(db.Users, a => a.KundId, u => u.Id, (a, u) => new { Arende = a, u.Namn })
+            .SingleOrDefaultAsync();
+        return hittat is null ? null : (hittat.Arende, hittat.Namn);
+    }
+
+    public async Task<Arende?> HamtaForAndringAsync(Guid arendeId, Synlighet synlighet) =>
+        await Synliga(synlighet).Include(a => a.Historik).SingleOrDefaultAsync(a => a.Id == arendeId);
+
+    public Task SparaAsync() => db.SaveChangesAsync();
+
+    /// <summary>
+    /// Alla frågor från personalen börjar här, så att en tekniker aldrig kan få ett ärende från en annan
+    /// verkstad, oavsett vilken fråga som ställs (MB-2).
+    /// </summary>
+    private IQueryable<Arende> Synliga(Synlighet synlighet) =>
+        synlighet.BaraVerkstad is { } verkstad
+            ? db.Arenden.Where(a => a.VerkstadId == verkstad)
+            : db.Arenden;
+
     public async Task<Arende?> HamtaKundensAsync(Guid arendeId, Guid kundId) =>
         // Kunden ingår i villkoret, så att någon annans ärende ger samma svar som ett som inte finns (MB-1).
         await db.Arenden

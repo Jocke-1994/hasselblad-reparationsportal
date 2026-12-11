@@ -1,0 +1,36 @@
+import type { Handelse, Status } from './arenden'
+import { hamta } from './klient'
+
+/** En rad i tekniker- och koordinatorlistorna. Har kundens namn. */
+export type VerkstadRad = { id: string; arendenummer: string; modell: string; serienummer: string; status: Status; skapad: string; kund: string }
+
+/** Ärendet som tekniker och koordinator ser det: med kund och verkstad, inte kundens e-post. */
+export type PersonalArende = {
+  id: string
+  arendenummer: string
+  modell: string
+  serienummer: string
+  felbeskrivning: string
+  garanti: boolean
+  inkopsdatum: string | null
+  status: Status
+  skapad: string
+  felorsak: string | null
+  kund: string
+  verkstad: string
+  historik: Handelse[]
+}
+
+/** US-2.3: söker på ärendenumret från lappen. En tekniker får bara träffar på sin egen verkstad. */
+export function sokArende(nummer: string) {
+  return hamta<VerkstadRad[]>(`/api/verkstad/arenden?nummer=${encodeURIComponent(nummer.trim())}`)
+}
+
+export function hamtaPersonalArende(id: string) {
+  return hamta<PersonalArende>(`/api/arenden/${encodeURIComponent(id)}`)
+}
+
+/** US-2.3: kameran har kommit fram. Ger ApiFel 409 om ärendet redan är mottaget. */
+export function markeraMottagen(id: string) {
+  return hamta<PersonalArende>(`/api/arenden/${encodeURIComponent(id)}/mottagen`, { method: 'POST' })
+}

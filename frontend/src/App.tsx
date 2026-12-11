@@ -6,6 +6,7 @@ import { Anmald } from './sidor/Anmald'
 import { ArendetsSida } from './sidor/ArendetsSida'
 import { LoggaIn } from './sidor/LoggaIn'
 import { NyAnmalan } from './sidor/NyAnmalan'
+import { PersonalArendeSida } from './sidor/PersonalArendeSida'
 import { MinaArenden } from './sidor/MinaArenden'
 import { Inkorg, VerkstadensArenden } from './sidor/Startsidor'
 
@@ -43,7 +44,9 @@ export default function App() {
             <Route path="/kund/arenden/:id" element={<Skyddad roll="Kund"><ArendetsSida /></Skyddad>} />
             <Route path="/kund/anmald" element={<Skyddad roll="Kund"><Anmald /></Skyddad>} />
             <Route path="/tekniker" element={<Skyddad roll="Tekniker"><VerkstadensArenden /></Skyddad>} />
+            <Route path="/tekniker/arenden/:id" element={<Skyddad roll="Tekniker"><PersonalArendeSida bas="/tekniker" /></Skyddad>} />
             <Route path="/koordinator" element={<Skyddad roll="Koordinator"><Inkorg /></Skyddad>} />
+            <Route path="/koordinator/arenden/:id" element={<Skyddad roll="Koordinator"><PersonalArendeSida bas="/koordinator" /></Skyddad>} />
             <Route path="*" element={<Start />} />
           </Routes>
         </main>

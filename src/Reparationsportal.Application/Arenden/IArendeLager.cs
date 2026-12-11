@@ -17,6 +17,17 @@ public interface IArendeLager
     /// <summary>Kundens egna ärenden, nyaste först. Bara det som listan behöver.</summary>
     Task<IReadOnlyList<ArendeRad>> HamtaForKundAsync(Guid kundId);
 
+    /// <summary>Ärenden med ett visst nummer som personalen får se. Högst ett, men en lista gör att tomt inte blir ett fel.</summary>
+    Task<IReadOnlyList<VerkstadRad>> SokPaNummerAsync(int ar, int lopnummer, Synlighet synlighet);
+
+    /// <summary>Ett ärende med historik, verkstad och kundens namn, om personalen får se det. Annars null.</summary>
+    Task<(Arende Arende, string KundNamn)?> HamtaForPersonalAsync(Guid arendeId, Synlighet synlighet);
+
+    /// <summary>Ett ärende som ska ändras, om personalen får se det. Spara med <see cref="SparaAsync"/>.</summary>
+    Task<Arende?> HamtaForAndringAsync(Guid arendeId, Synlighet synlighet);
+
+    Task SparaAsync();
+
     /// <summary>Ett ärende med historik och verkstad, men bara om det tillhör kunden. Annars null.</summary>
     Task<Arende?> HamtaKundensAsync(Guid arendeId, Guid kundId);
 }

@@ -1,28 +1,46 @@
-import { useEffect, useState } from 'react'
-import { hamta } from './api/klient'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { AuthProvider, useAuth } from './auth/AuthContext'
+import { startsida } from './auth/startsida'
+import { Skyddad } from './komponenter/Skyddad'
+import { LoggaIn } from './sidor/LoggaIn'
+import { Inkorg, MinaArenden, VerkstadensArenden } from './sidor/Startsidor'
 
-type Halsa = { status: string }
+function Sidhuvud() {
+  const { inloggning, loggaUt } = useAuth()
+  return (
+    <header className="sidhuvud">
+      <span className="logga">Reparationsportal</span>
+      {inloggning && (
+        <span>
+          {inloggning.namn} · {inloggning.roll}{' '}
+          <button className="lank" onClick={loggaUt}>Logga ut</button>
+        </span>
+      )}
+    </header>
+  )
+}
 
-type Lage =
-  | { typ: 'laddar' }
-  | { typ: 'klar'; halsa: Halsa }
-  | { typ: 'fel'; meddelande: string }
+function Start() {
+  const { inloggning } = useAuth()
+  return <Navigate to={inloggning ? startsida[inloggning.roll] : '/logga-in'} replace />
+}
 
 export default function App() {
-  const [lage, setLage] = useState<Lage>({ typ: 'laddar' })
-
-  useEffect(() => {
-    hamta<Halsa>('/api/halsa')
-      .then((halsa) => setLage({ typ: 'klar', halsa }))
-      .catch((e: Error) => setLage({ typ: 'fel', meddelande: e.message }))
-  }, [])
-
   return (
-    <main className="sida">
-      <h1>Reparationsportal</h1>
-      {lage.typ === 'laddar' && <p>Ansluter till servern…</p>}
-      {lage.typ === 'fel' && <p className="fel">Servern svarar inte: {lage.meddelande}</p>}
-      {lage.typ === 'klar' && <p>Servern: {lage.halsa.status}</p>}
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Sidhuvud />
+        <main className="sida">
+          <Routes>
+            <Route path="/" element={<Start />} />
+            <Route path="/logga-in" element={<LoggaIn />} />
+            <Route path="/kund" element={<Skyddad roll="Kund"><MinaArenden /></Skyddad>} />
+            <Route path="/tekniker" element={<Skyddad roll="Tekniker"><VerkstadensArenden /></Skyddad>} />
+            <Route path="/koordinator" element={<Skyddad roll="Koordinator"><Inkorg /></Skyddad>} />
+            <Route path="*" element={<Start />} />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

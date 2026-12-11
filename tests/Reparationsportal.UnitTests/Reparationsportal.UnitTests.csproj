@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Reparationsportal.Domain\Reparationsportal.Domain.csproj" />
     <ProjectReference Include="..\..\src\Reparationsportal.Application\Reparationsportal.Application.csproj" />
+    <ProjectReference Include="..\..\src\Reparationsportal.Infrastructure\Reparationsportal.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

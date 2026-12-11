@@ -13,6 +13,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-06 | GitHub Project | Skapade epics och story-issues med fält och sub-issues via `gh`. | Skapade projektet, fälten och iterationerna. Gjorde vyerna och slog på automatiseringarna. |
 | 2026-12-07 | 02 Kundfrågor | Formulerade ny fråga 2 (följesedel eller annan koppling mellan paket och ärende). | Ställde frågan till kunden och beslutade prioriteringen utifrån svaret. |
 | 2026-12-09 | Del B: skelett | Skrev projektskelettet (lager, EF Core med SQLite, ProblemDetails, React + Vite, testprojekt och CI) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
+| 2026-12-11 | Del B: US-4.1 | Skrev inloggningen (Identity, JWT, testkonton, inloggningssida och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 
 ## Vad jag tar med mig
 

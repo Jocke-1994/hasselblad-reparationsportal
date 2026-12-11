@@ -1,0 +1,31 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Reparationsportal.Api.Dtos;
+using Reparationsportal.Application.Auth;
+
+namespace Reparationsportal.Api.Controllers;
+
+[ApiController]
+[Route("api/auth")]
+public class AuthController(AuthTjanst auth) : ControllerBase
+{
+    /// <summary>US-4.1: loggar in och ger en token med rollen.</summary>
+    [HttpPost("logga-in")]
+    [AllowAnonymous]
+    public async Task<ActionResult<InloggningDto>> LoggaIn(LoggaInDto dto)
+    {
+        var inloggning = await auth.LoggaInAsync(dto.Epost, dto.Losenord);
+        if (inloggning is null)
+        {
+            // Samma svar för okänd e-post och fel lösenord.
+            return Problem(title: "Fel e-post eller lösenord.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+        return new InloggningDto(inloggning.Token, inloggning.GiltigTill, inloggning.Namn, inloggning.Roll);
+    }
+
+    /// <summary>Vem är inloggad? Frontend använder den för att kontrollera att token fortfarande gäller.</summary>
+    [HttpGet("jag")]
+    [Authorize]
+    public ActionResult<AnvandareDto> Jag() =>
+        new AnvandareDto(User.FindFirst("name")?.Value ?? "", User.FindFirst("role")?.Value ?? "");
+}

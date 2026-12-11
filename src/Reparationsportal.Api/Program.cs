@@ -1,5 +1,11 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Reparationsportal.Application;
 using Reparationsportal.Infrastructure;
+using Reparationsportal.Infrastructure.Auth;
 using Reparationsportal.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,11 +13,32 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+// Samma inställningar som TokenUtfardare använder, så att signering och kontroll alltid matchar.
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtInstallningar>>((o, installningar) =>
+    {
+        var jwt = installningar.Value;
+        o.MapInboundClaims = false; // behåll namnen sub, role och verkstad
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwt.Utfardare,
+            ValidAudience = jwt.Mottagare,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Nyckel)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "name",
+            RoleClaimType = "role",
+        };
+    });
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Okända fel blir ProblemDetails (500) utan stacktrace, och 404/405 får samma format.
+// Okända fel blir ProblemDetails (500) utan stacktrace, och 401/403/404 får samma format.
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -20,16 +47,15 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// Databasen skapas och migreras när appen startar, så att en ny miljö fungerar direkt.
+// Databasen skapas och migreras när appen startar, och roller och testkonton läggs in om de saknas.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    if (db.Database.IsRelational())
-    {
-        db.Database.Migrate();
-    }
+    db.Database.Migrate();
+    await scope.ServiceProvider.GetRequiredService<Seeder>().KorAsync();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

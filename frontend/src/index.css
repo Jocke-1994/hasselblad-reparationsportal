@@ -83,3 +83,53 @@ button {
   padding: 0;
   text-decoration: underline;
 }
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #c7c7cc;
+  border-radius: 6px;
+}
+
+[aria-invalid='true'] {
+  border-color: #b3261e;
+}
+
+.kryss {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kryss input {
+  width: auto;
+}
+
+.knappar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.knappar .primar {
+  margin-top: 0;
+}
+
+.knapp {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.liten {
+  font-size: 14px;
+  color: #6e6e73;
+}
+
+.nummer {
+  font-family: ui-monospace, monospace;
+}

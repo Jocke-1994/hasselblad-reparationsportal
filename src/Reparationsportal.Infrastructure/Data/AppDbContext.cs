@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Reparationsportal.Domain.Entiteter;
 
 namespace Reparationsportal.Infrastructure.Data;
@@ -9,6 +10,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<Anvandare, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<Verkstad> Verkstader => Set<Verkstad>();
+    public DbSet<Arende> Arenden => Set<Arende>();
+    public DbSet<Statushandelse> Statushandelser => Set<Statushandelse>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             e.ToTable("Verkstader");
             e.Property(v => v.Namn).HasMaxLength(100).IsRequired();
+            e.Property(v => v.Adress).HasMaxLength(200).IsRequired();
             e.HasIndex(v => v.Namn).IsUnique();
             e.HasData(Testdata.Verkstader);
         });
@@ -26,6 +30,37 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             e.Property(a => a.Namn).HasMaxLength(100).IsRequired();
             e.HasOne(a => a.Verkstad).WithMany().HasForeignKey(a => a.VerkstadId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // SQLite kan inte sortera på DateTimeOffset, så tiderna sparas som tal (UTC-ticks).
+        // Det behövs när ärenden sorteras på tid (US-1.2, US-2.5).
+        var tidSomTal = new DateTimeOffsetToBinaryConverter();
+
+        modelBuilder.Entity<Arende>(e =>
+        {
+            e.ToTable("Arenden");
+            e.Ignore(a => a.Arendenummer);
+            // Unikt nummer per år. Om två anmälningar får samma nummer samtidigt stoppar databasen den ena.
+            e.HasIndex(a => new { a.Ar, a.Lopnummer }).IsUnique();
+            e.HasIndex(a => a.KundId);
+            e.Property(a => a.Modell).HasMaxLength(50).IsRequired();
+            e.Property(a => a.Serienummer).HasMaxLength(50).IsRequired();
+            e.Property(a => a.Felbeskrivning).HasMaxLength(2000).IsRequired();
+            e.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(a => a.Skapad).HasConversion(tidSomTal);
+            e.HasOne<Anvandare>().WithMany().HasForeignKey(a => a.KundId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(a => a.Verkstad).WithMany().HasForeignKey(a => a.VerkstadId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(a => a.Historik).WithOne().HasForeignKey(h => h.ArendeId).OnDelete(DeleteBehavior.Cascade);
+            e.Navigation(a => a.Historik).HasField("_historik");
+        });
+
+        modelBuilder.Entity<Statushandelse>(e =>
+        {
+            e.ToTable("Statushandelser");
+            e.Property(h => h.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(h => h.Kommentar).HasMaxLength(1000);
+            e.Property(h => h.Tid).HasConversion(tidSomTal);
+            e.HasOne<Anvandare>().WithMany().HasForeignKey(h => h.AndradAv).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

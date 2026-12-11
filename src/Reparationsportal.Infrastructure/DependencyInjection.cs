@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Reparationsportal.Application.Arenden;
 using Reparationsportal.Application.Auth;
+using Reparationsportal.Infrastructure.Arenden;
 using Reparationsportal.Domain.Entiteter;
 using Reparationsportal.Infrastructure.Auth;
 using Reparationsportal.Infrastructure.Data;
@@ -35,6 +37,7 @@ public static class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<ITokenUtfardare, TokenUtfardare>();
+        services.AddScoped<IArendeLager, ArendeLager>();
         services.AddScoped<Seeder>();
         return services;
     }

@@ -218,10 +218,108 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Arende", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Ar")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Felbeskrivning")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Garanti")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("Inkopsdatum")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("KundId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Lopnummer")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Modell")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Serienummer")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Skapad")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("VerkstadId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KundId");
+
+                    b.HasIndex("VerkstadId");
+
+                    b.HasIndex("Ar", "Lopnummer")
+                        .IsUnique();
+
+                    b.ToTable("Arenden", (string)null);
+                });
+
+            modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Statushandelse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("AndradAv")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ArendeId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kommentar")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Tid")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AndradAv");
+
+                    b.HasIndex("ArendeId");
+
+                    b.ToTable("Statushandelser", (string)null);
+                });
+
             modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Verkstad", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Adress")
+                        .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("ArPartner")
@@ -243,18 +341,21 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("8f2b6c1e-0000-4000-8000-000000000001"),
+                            Adress = "Serviceverkstaden, Box 000, 400 00 Göteborg",
                             ArPartner = false,
                             Namn = "Göteborg"
                         },
                         new
                         {
                             Id = new Guid("8f2b6c1e-0000-4000-8000-000000000002"),
+                            Adress = "Partner Stockholm, Box 000, 100 00 Stockholm",
                             ArPartner = true,
                             Namn = "Partner Stockholm"
                         },
                         new
                         {
                             Id = new Guid("8f2b6c1e-0000-4000-8000-000000000003"),
+                            Adress = "Partner Malmö, Box 000, 200 00 Malmö",
                             ArPartner = true,
                             Namn = "Partner Malmö"
                         });
@@ -319,6 +420,43 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Verkstad");
+                });
+
+            modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Arende", b =>
+                {
+                    b.HasOne("Reparationsportal.Domain.Entiteter.Anvandare", null)
+                        .WithMany()
+                        .HasForeignKey("KundId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reparationsportal.Domain.Entiteter.Verkstad", "Verkstad")
+                        .WithMany()
+                        .HasForeignKey("VerkstadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Verkstad");
+                });
+
+            modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Statushandelse", b =>
+                {
+                    b.HasOne("Reparationsportal.Domain.Entiteter.Anvandare", null)
+                        .WithMany()
+                        .HasForeignKey("AndradAv")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reparationsportal.Domain.Entiteter.Arende", null)
+                        .WithMany("Historik")
+                        .HasForeignKey("ArendeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Arende", b =>
+                {
+                    b.Navigation("Historik");
                 });
 #pragma warning restore 612, 618
         }

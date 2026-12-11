@@ -5,7 +5,8 @@ import { Skyddad } from './komponenter/Skyddad'
 import { Anmald } from './sidor/Anmald'
 import { LoggaIn } from './sidor/LoggaIn'
 import { NyAnmalan } from './sidor/NyAnmalan'
-import { Inkorg, MinaArenden, VerkstadensArenden } from './sidor/Startsidor'
+import { MinaArenden } from './sidor/MinaArenden'
+import { Inkorg, VerkstadensArenden } from './sidor/Startsidor'
 
 function Sidhuvud() {
   const { inloggning, loggaUt } = useAuth()

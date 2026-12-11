@@ -27,8 +27,14 @@ Kunden hade inte svarat på kundfrågorna vid inlämningen. Lösningen bygger d�
 
 Kräver .NET 10 SDK och Node 24.
 
+Första gången: sätt nyckeln som signerar inloggningarna. Den sparas i din användarprofil, inte i repot.
+
 ```bash
-# API:t (http://localhost:5162). Databasen skapas och migreras vid start.
+dotnet user-secrets set "Jwt:Nyckel" "<minst 32 slumpade tecken>" --project src/Reparationsportal.Api
+```
+
+```bash
+# API:t (http://localhost:5162). Databasen skapas och migreras vid start, och testkontona läggs in.
 dotnet run --project src/Reparationsportal.Api
 
 # Frontend (http://localhost:5173), i ett eget fönster. /api skickas vidare till API:t.
@@ -38,6 +44,18 @@ npm run dev
 ```
 
 Tester: `dotnet test`
+
+### Testkonton
+
+Alla konton är påhittade och har lösenordet `Testkonto-2026!`.
+
+| Roll | E-post | Namn |
+|---|---|---|
+| Kund | elin@exempel.se | Elin Bergström |
+| Kund | kalle@exempel.se | Kalle Nyström |
+| Tekniker, Göteborg | ahmed@exempel.se | Ahmed Karimi |
+| Tekniker, Partner Stockholm | sara.partner@exempel.se | Sara Holm |
+| Koordinator | jo@exempel.se | Jo Lindqvist |
 
 ### Struktur
 

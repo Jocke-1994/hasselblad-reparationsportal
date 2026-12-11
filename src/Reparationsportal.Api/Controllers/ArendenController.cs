@@ -20,6 +20,21 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         return rader.Select(r => new ArendeRadDto(r.Id, r.Arendenummer, r.Modell, r.Serienummer, r.Status.ToString(), r.Skapad));
     }
 
+    /// <summary>US-1.3: ett av kundens ärenden med status, historik och felorsak.</summary>
+    /// <remarks>Tekniker och koordinator får sina egna vyer i US-3.1 och US-2.1.</remarks>
+    [HttpGet("{id:guid}")]
+    [Authorize(Roles = Roller.Kund)]
+    public async Task<ActionResult<KundArendeDto>> Hamta(Guid id)
+    {
+        var a = await arenden.KundensAsync(id, KundId());
+        // 404 även när ärendet finns men är någon annans, så att ingen kan pröva sig fram till andras ärenden (MB-1).
+        if (a is null) return Problem(title: "Ärendet finns inte.", statusCode: StatusCodes.Status404NotFound);
+
+        return new KundArendeDto(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
+            a.Garanti, a.Inkopsdatum, a.Status.ToString(), a.Skapad, a.Felorsak, a.SkickaTill,
+            a.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)));
+    }
+
     /// <summary>US-1.1: kunden anmäler en kamera. Svarar med ärendenumret och adressen dit kameran ska.</summary>
     [HttpPost]
     [Authorize(Roles = Roller.Kund)]

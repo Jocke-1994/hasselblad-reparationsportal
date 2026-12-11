@@ -46,6 +46,14 @@ public class ArendeLager(AppDbContext db) : IArendeLager
             .ToList();
     }
 
+    public async Task<Arende?> HamtaKundensAsync(Guid arendeId, Guid kundId) =>
+        // Kunden ingår i villkoret, så att någon annans ärende ger samma svar som ett som inte finns (MB-1).
+        await db.Arenden
+            .AsNoTracking()
+            .Include(a => a.Historik)
+            .Include(a => a.Verkstad)
+            .SingleOrDefaultAsync(a => a.Id == arendeId && a.KundId == kundId);
+
     private static bool ArUnikKrock(DbUpdateException e) =>
         e.InnerException is SqliteException { SqliteErrorCode: 19 }; // SQLITE_CONSTRAINT
 }

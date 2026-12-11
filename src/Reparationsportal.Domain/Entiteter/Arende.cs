@@ -22,12 +22,21 @@ public class Arende
     public bool Garanti { get; private set; }
     public DateOnly? Inkopsdatum { get; private set; }
     public ArendeStatus Status { get; private set; }
+
+    /// <summary>Vad teknikern hittade vid felsökningen. Skrivs av teknikern (US-3.3), visas för kunden (US-1.3).</summary>
+    public string? Felorsak { get; private set; }
     public DateTimeOffset Skapad { get; private set; }
 
     private readonly List<Statushandelse> _historik = [];
     public IReadOnlyList<Statushandelse> Historik => _historik;
 
     private Arende() { } // för EF Core
+
+    /// <summary>
+    /// Adressen kunden ska skicka kameran till. Visas bara medan ärendet är Anmält, alltså innan kameran
+    /// har kommit fram. Då ligger alla ärenden i Göteborg (A-11), så adressen säger inget om var kameran lagas.
+    /// </summary>
+    public string? AdressAttSkickaTill => Status == ArendeStatus.Anmald ? Verkstad?.Adress : null;
 
     /// <summary>
     /// UC-1: kunden anmäler en kamera. Ärendet får status Anmäld och hamnar på

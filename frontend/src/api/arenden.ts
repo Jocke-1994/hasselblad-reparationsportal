@@ -29,6 +29,30 @@ export function minaArenden() {
   return hamta<ArendeRad[]>('/api/arenden/mina')
 }
 
+export type Handelse = { status: Status; kommentar: string; tid: string }
+
+export type KundArende = {
+  id: string
+  arendenummer: string
+  modell: string
+  serienummer: string
+  felbeskrivning: string
+  garanti: boolean
+  inkopsdatum: string | null
+  status: Status
+  skapad: string
+  felorsak: string | null
+  /** Adressen att skicka kameran till. Finns bara medan ärendet är Anmält. */
+  skickaTill: string | null
+  /** Nyaste först. */
+  historik: Handelse[]
+}
+
+/** US-1.3: ett av kundens ärenden. Ger ApiFel 404 om det inte finns eller är någon annans. */
+export function hamtaArende(id: string) {
+  return hamta<KundArende>(`/api/arenden/${encodeURIComponent(id)}`)
+}
+
 export type AnmaltArende = { id: string; arendenummer: string; status: string; verkstad: string; adress: string }
 
 /** US-1.1: skickar anmälan. Svaret har ärendenumret och adressen dit kameran ska. */

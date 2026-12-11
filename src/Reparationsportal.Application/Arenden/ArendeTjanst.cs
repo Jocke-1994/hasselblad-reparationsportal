@@ -10,6 +10,15 @@ public record AnmaltArende(Guid Id, string Arendenummer, ArendeStatus Status, st
 /// <summary>En rad i en lista med ärenden.</summary>
 public record ArendeRad(Guid Id, string Arendenummer, string Modell, string Serienummer, ArendeStatus Status, DateTimeOffset Skapad);
 
+/// <summary>En rad i historiken som kunden ser: inte vem som ändrade (06, vilken data varje roll ser).</summary>
+public record Handelse(ArendeStatus Status, string Kommentar, DateTimeOffset Tid);
+
+/// <summary>Ärendet som kunden ser det. Verkstaden finns inte med, bara adressen medan kameran inte har skickats.</summary>
+public record KundArende(
+    Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
+    bool Garanti, DateOnly? Inkopsdatum, ArendeStatus Status, DateTimeOffset Skapad,
+    string? Felorsak, string? SkickaTill, IReadOnlyList<Handelse> Historik);
+
 public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
 {
     private static readonly TimeZoneInfo Sverige = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
@@ -32,4 +41,18 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
 
     /// <summary>US-1.2: kundens egna ärenden, nyaste först.</summary>
     public Task<IReadOnlyList<ArendeRad>> MinaAsync(Guid kundId) => lager.HamtaForKundAsync(kundId);
+
+    /// <summary>US-1.3: ett av kundens ärenden med historiken, nyaste först. Null om ärendet inte finns eller är någon annans.</summary>
+    public async Task<KundArende?> KundensAsync(Guid arendeId, Guid kundId)
+    {
+        var a = await lager.HamtaKundensAsync(arendeId, kundId);
+        if (a is null) return null;
+
+        var historik = a.Historik
+            .OrderByDescending(h => h.Tid)
+            .Select(h => new Handelse(h.Status, h.Kommentar, h.Tid))
+            .ToList();
+        return new KundArende(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
+            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, a.AdressAttSkickaTill, historik);
+    }
 }

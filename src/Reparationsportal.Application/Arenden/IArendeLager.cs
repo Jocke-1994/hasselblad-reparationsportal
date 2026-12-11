@@ -16,4 +16,7 @@ public interface IArendeLager
 
     /// <summary>Kundens egna ärenden, nyaste först. Bara det som listan behöver.</summary>
     Task<IReadOnlyList<ArendeRad>> HamtaForKundAsync(Guid kundId);
+
+    /// <summary>Ett ärende med historik och verkstad, men bara om det tillhör kunden. Annars null.</summary>
+    Task<Arende?> HamtaKundensAsync(Guid arendeId, Guid kundId);
 }

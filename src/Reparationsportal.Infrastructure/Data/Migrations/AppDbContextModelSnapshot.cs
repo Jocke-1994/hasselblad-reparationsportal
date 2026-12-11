@@ -232,6 +232,10 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Felorsak")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("Garanti")
                         .HasColumnType("INTEGER");
 

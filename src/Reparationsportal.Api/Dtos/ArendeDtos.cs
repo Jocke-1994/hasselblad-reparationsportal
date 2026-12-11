@@ -21,4 +21,11 @@ public class NyAnmalanDto
 
 public record ArendeRadDto(Guid Id, string Arendenummer, string Modell, string Serienummer, string Status, DateTimeOffset Skapad);
 
+public record HandelseDto(string Status, string Kommentar, DateTimeOffset Tid);
+
+public record KundArendeDto(
+    Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
+    bool Garanti, DateOnly? Inkopsdatum, string Status, DateTimeOffset Skapad,
+    string? Felorsak, string? SkickaTill, IEnumerable<HandelseDto> Historik);
+
 public record AnmaltArendeDto(Guid Id, string Arendenummer, string Status, string Verkstad, string Adress);

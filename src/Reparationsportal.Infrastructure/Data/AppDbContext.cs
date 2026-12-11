@@ -46,6 +46,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.Property(a => a.Modell).HasMaxLength(50).IsRequired();
             e.Property(a => a.Serienummer).HasMaxLength(50).IsRequired();
             e.Property(a => a.Felbeskrivning).HasMaxLength(2000).IsRequired();
+            e.Property(a => a.Felorsak).HasMaxLength(2000);
+            e.Ignore(a => a.AdressAttSkickaTill);
             e.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(a => a.Skapad).HasConversion(tidSomTal);
             e.HasOne<Anvandare>().WithMany().HasForeignKey(a => a.KundId).OnDelete(DeleteBehavior.Restrict);

@@ -46,14 +46,16 @@ export function MinaArenden() {
       {rader && rader.length > 0 && (
         <ul className="lista">
           {rader.map((r) => (
-            <li key={r.id} className="lada rad">
-              <div>
-                <b>{r.modell}</b> · {r.serienummer}
-                <div className="liten">
-                  <span className="nummer">{r.arendenummer}</span> · anmäld {datum.format(new Date(r.skapad))}
+            <li key={r.id}>
+              <Link className="lada rad" to={`/kund/arenden/${r.id}`}>
+                <div>
+                  <b>{r.modell}</b> · {r.serienummer}
+                  <div className="liten">
+                    <span className="nummer">{r.arendenummer}</span> · anmäld {datum.format(new Date(r.skapad))}
+                  </div>
                 </div>
-              </div>
-              <span className="status">{statustext[r.status]}</span>
+                <span className="status">{statustext[r.status]}</span>
+              </Link>
             </li>
           ))}
         </ul>

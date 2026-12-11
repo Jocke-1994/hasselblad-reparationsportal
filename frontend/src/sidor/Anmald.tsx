@@ -3,7 +3,7 @@ import type { AnmaltArende } from '../api/arenden'
 
 /**
  * Kvitto efter anmälan (US-1.1, UC-1 steg 6): ärendenumret och adressen dit kameran ska.
- * Ärendets egen sida (V-4) byggs i US-1.3.
+ * Därifrån går det att öppna ärendets sida (V-4, US-1.3).
  */
 export function Anmald() {
   const arende = useLocation().state as AnmaltArende | null
@@ -25,6 +25,7 @@ export function Anmald() {
         kamera det är.
       </p>
       <div className="knappar">
+        <Link to={`/kund/arenden/${arende.id}`}>Öppna ärendet</Link>
         <Link to="/kund">Till Mina ärenden</Link>
         <Link to="/kund/ny">Anmäl en kamera till</Link>
       </div>

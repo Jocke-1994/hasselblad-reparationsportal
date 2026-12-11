@@ -33,6 +33,19 @@ public class ArendeLager(AppDbContext db) : IArendeLager
         }
     }
 
+    public async Task<IReadOnlyList<ArendeRad>> HamtaForKundAsync(Guid kundId)
+    {
+        // Ärendenumret finns inte i databasen, så frågan hämtar år och löpnummer och bygger numret efteråt.
+        var rader = await db.Arenden
+            .Where(a => a.KundId == kundId)
+            .OrderByDescending(a => a.Skapad).ThenByDescending(a => a.Lopnummer)
+            .Select(a => new { a.Id, a.Ar, a.Lopnummer, a.Modell, a.Serienummer, a.Status, a.Skapad })
+            .ToListAsync();
+        return rader
+            .Select(a => new ArendeRad(a.Id, Arende.Nummer(a.Ar, a.Lopnummer), a.Modell, a.Serienummer, a.Status, a.Skapad))
+            .ToList();
+    }
+
     private static bool ArUnikKrock(DbUpdateException e) =>
         e.InnerException is SqliteException { SqliteErrorCode: 19 }; // SQLITE_CONSTRAINT
 }

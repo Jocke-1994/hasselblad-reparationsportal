@@ -7,6 +7,9 @@ public record NyAnmalan(string Modell, string Serienummer, string Felbeskrivning
 
 public record AnmaltArende(Guid Id, string Arendenummer, ArendeStatus Status, string VerkstadNamn, string VerkstadAdress);
 
+/// <summary>En rad i en lista med ärenden.</summary>
+public record ArendeRad(Guid Id, string Arendenummer, string Modell, string Serienummer, ArendeStatus Status, DateTimeOffset Skapad);
+
 public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
 {
     private static readonly TimeZoneInfo Sverige = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
@@ -26,4 +29,7 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
 
         return new AnmaltArende(arende.Id, arende.Arendenummer, arende.Status, goteborg.Namn, goteborg.Adress);
     }
+
+    /// <summary>US-1.2: kundens egna ärenden, nyaste först.</summary>
+    public Task<IReadOnlyList<ArendeRad>> MinaAsync(Guid kundId) => lager.HamtaForKundAsync(kundId);
 }

@@ -13,4 +13,7 @@ public interface IArendeLager
     /// och bygger ärendet. Om två anmälningar får samma nummer samtidigt försöker lagret igen med nästa.
     /// </summary>
     Task<Arende> SparaNyttAsync(int ar, Func<int, Arende> skapa);
+
+    /// <summary>Kundens egna ärenden, nyaste först. Bara det som listan behöver.</summary>
+    Task<IReadOnlyList<ArendeRad>> HamtaForKundAsync(Guid kundId);
 }

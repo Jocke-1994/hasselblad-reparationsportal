@@ -19,4 +19,6 @@ public class NyAnmalanDto
     public DateOnly? Inkopsdatum { get; init; }
 }
 
+public record ArendeRadDto(Guid Id, string Arendenummer, string Modell, string Serienummer, string Status, DateTimeOffset Skapad);
+
 public record AnmaltArendeDto(Guid Id, string Arendenummer, string Status, string Verkstad, string Adress);

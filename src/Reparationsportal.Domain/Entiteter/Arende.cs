@@ -8,7 +8,10 @@ public class Arende
     /// <summary>Löpnummer inom året. Unikt tillsammans med Ar och ger ärendenumret.</summary>
     public int Lopnummer { get; private set; }
     public int Ar { get; private set; }
-    public string Arendenummer => $"R-{Ar}-{Lopnummer:D4}";
+    public string Arendenummer => Nummer(Ar, Lopnummer);
+
+    /// <summary>Formatet på ärendenumret, t.ex. R-2026-0042. Används också när listor hämtar bara år och löpnummer.</summary>
+    public static string Nummer(int ar, int lopnummer) => $"R-{ar}-{lopnummer:D4}";
 
     public Guid KundId { get; private set; }
     public Guid VerkstadId { get; private set; }

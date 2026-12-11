@@ -10,16 +10,24 @@ namespace Reparationsportal.Api.Controllers;
 [Route("api/arenden")]
 public class ArendenController(ArendeTjanst arenden) : ControllerBase
 {
+    /// <summary>US-1.2: den inloggade kundens ärenden, nyaste först.</summary>
+    [HttpGet("mina")]
+    [Authorize(Roles = Roller.Kund)]
+    public async Task<IEnumerable<ArendeRadDto>> Mina()
+    {
+        // Ingen kund-id i adressen: listan gäller alltid den som är inloggad, så det finns inget att byta ut.
+        var rader = await arenden.MinaAsync(KundId());
+        return rader.Select(r => new ArendeRadDto(r.Id, r.Arendenummer, r.Modell, r.Serienummer, r.Status.ToString(), r.Skapad));
+    }
+
     /// <summary>US-1.1: kunden anmäler en kamera. Svarar med ärendenumret och adressen dit kameran ska.</summary>
     [HttpPost]
     [Authorize(Roles = Roller.Kund)]
     public async Task<ActionResult<AnmaltArendeDto>> Anmal(NyAnmalanDto dto)
     {
-        // Kunden tas ur token, aldrig ur formuläret, så att ingen kan anmäla i någon annans namn.
-        var kundId = Guid.Parse(User.FindFirst("sub")!.Value);
         try
         {
-            var a = await arenden.AnmalAsync(kundId,
+            var a = await arenden.AnmalAsync(KundId(),
                 new NyAnmalan(dto.Modell, dto.Serienummer, dto.Felbeskrivning, dto.Garanti, dto.Inkopsdatum));
             // GET /api/arenden/{id} byggs i US-1.3.
             return Created($"/api/arenden/{a.Id}",
@@ -32,4 +40,7 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
             return ValidationProblem(ModelState);
         }
     }
+
+    /// <summary>Kunden tas ur token, aldrig ur formuläret eller adressen, så att ingen kan agera i någon annans namn.</summary>
+    private Guid KundId() => Guid.Parse(User.FindFirst("sub")!.Value);
 }

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reparationsportal.Api/Reparationsportal.Api.csproj" />
+    <Project Path="src/Reparationsportal.Application/Reparationsportal.Application.csproj" />
+    <Project Path="src/Reparationsportal.Domain/Reparationsportal.Domain.csproj" />
+    <Project Path="src/Reparationsportal.Infrastructure/Reparationsportal.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Reparationsportal.IntegrationTests/Reparationsportal.IntegrationTests.csproj" />
+    <Project Path="tests/Reparationsportal.UnitTests/Reparationsportal.UnitTests.csproj" />
+  </Folder>
+</Solution>

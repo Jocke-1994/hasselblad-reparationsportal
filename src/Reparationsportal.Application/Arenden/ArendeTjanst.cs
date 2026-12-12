@@ -88,6 +88,12 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
     /// <summary>US-2.1: koordinatorns inkorg, nya ärenden som väntar på verkstad, äldst först.</summary>
     public Task<IReadOnlyList<VerkstadRad>> InkorgAsync() => lager.HamtaInkorgAsync();
 
+    /// <summary>
+    /// US-3.1: verkstadens ärenden som inte är avslutade, äldst först. Anmälda finns med, så att teknikern
+    /// ser vilka paket som är på väg. Avslutade ärenden är klara för verkstaden och tas bort ur listan.
+    /// </summary>
+    public Task<IReadOnlyList<VerkstadRad>> PagaendeAsync(Synlighet synlighet) => lager.HamtaPagaendeAsync(synlighet);
+
     /// <summary>US-2.3: söker på ärendenumret från lappen i paketet. Ett nummer som inte går att tolka ger en tom lista.</summary>
     public async Task<IReadOnlyList<VerkstadRad>> SokAsync(string nummer, Synlighet synlighet) =>
         Arende.TolkaNummer(nummer, out var ar, out var lopnummer)

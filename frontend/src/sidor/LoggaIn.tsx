@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { ApiFel } from '../api/klient'
 import { useAuth } from '../auth/AuthContext'
 import { startsida } from '../auth/startsida'
@@ -46,6 +46,9 @@ export function LoggaIn() {
           {skickar ? 'Loggar in…' : 'Logga in'}
         </button>
       </form>
+      <p className="liten">
+        Ny kund? <Link to="/skapa-konto">Skapa ett konto</Link>
+      </p>
     </section>
   )
 }

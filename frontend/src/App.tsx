@@ -4,6 +4,7 @@ import { startsida } from './auth/startsida'
 import { Skyddad } from './komponenter/Skyddad'
 import { Anmald } from './sidor/Anmald'
 import { ArendetsSida } from './sidor/ArendetsSida'
+import { SkapaKonto } from './sidor/SkapaKonto'
 import { LoggaIn } from './sidor/LoggaIn'
 import { NyAnmalan } from './sidor/NyAnmalan'
 import { PersonalArendeSida } from './sidor/PersonalArendeSida'
@@ -39,6 +40,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Start />} />
             <Route path="/logga-in" element={<LoggaIn />} />
+            <Route path="/skapa-konto" element={<SkapaKonto />} />
             <Route path="/kund" element={<Skyddad roll="Kund"><MinaArenden /></Skyddad>} />
             <Route path="/kund/ny" element={<Skyddad roll="Kund"><NyAnmalan /></Skyddad>} />
             <Route path="/kund/arenden/:id" element={<Skyddad roll="Kund"><ArendetsSida /></Skyddad>} />

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Reparationsportal.Domain;
 using Reparationsportal.Domain.Entiteter;
 
 namespace Reparationsportal.Application.Auth;
@@ -20,6 +21,45 @@ public class AuthTjanst(UserManager<Anvandare> anvandare, ITokenUtfardare tokens
         }
 
         var roll = (await anvandare.GetRolesAsync(anv)).Single();
+        return LoggaIn(anv, roll);
+    }
+
+    /// <summary>
+    /// US-4.2: skapar ett konto och loggar in direkt. Rollen är alltid Kund och tas aldrig emot
+    /// utifrån, så att ingen kan skapa ett konto som tekniker eller koordinator.
+    /// </summary>
+    /// <exception cref="RegelFel">Om lösenordet inte uppfyller kraven eller e-posten är ogiltig.</exception>
+    /// <exception cref="StatusFel">Om e-posten redan används. Inget konto skapas.</exception>
+    public async Task<Inloggning> SkapaKundkontoAsync(string namn, string epost, string losenord)
+    {
+        var anv = new Anvandare { Id = Guid.NewGuid(), Namn = namn.Trim(), Email = epost.Trim(), UserName = epost.Trim() };
+        var skapat = await anvandare.CreateAsync(anv, losenord);
+        if (!skapat.Succeeded)
+        {
+            var koder = skapat.Errors.Select(e => e.Code).ToList();
+            if (koder.Contains("DuplicateEmail") || koder.Contains("DuplicateUserName"))
+            {
+                throw new StatusFel("Det finns redan ett konto med den e-posten. Logga in i stället.");
+            }
+            if (koder.Any(k => k.StartsWith("Password")))
+            {
+                throw new RegelFel("Losenord", "Lösenordet måste ha minst 12 tecken.");
+            }
+            throw new RegelFel("Epost", "Ange en giltig e-post.");
+        }
+
+        var roll = await anvandare.AddToRoleAsync(anv, Roller.Kund);
+        if (!roll.Succeeded)
+        {
+            // Ett konto utan roll kan inte logga in, så det får inte bli kvar.
+            await anvandare.DeleteAsync(anv);
+            throw new InvalidOperationException("Kontot kunde inte få rollen Kund.");
+        }
+        return LoggaIn(anv, Roller.Kund);
+    }
+
+    private Inloggning LoggaIn(Anvandare anv, string roll)
+    {
         var token = tokens.SkapaToken(anv, roll);
         return new Inloggning(token.Varde, token.GiltigTill, anv.Namn, roll);
     }

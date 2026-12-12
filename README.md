@@ -70,9 +70,15 @@ Alla konton är påhittade och har lösenordet `Testkonto-2026!`.
 |---|---|---|
 | Kund | elin@exempel.se | Elin Bergström |
 | Kund | kalle@exempel.se | Kalle Nyström |
+| Kund | nora@exempel.se | Nora Lund |
+| Kund | oskar@exempel.se | Oskar Ek |
 | Tekniker, Göteborg | ahmed@exempel.se | Ahmed Karimi |
 | Tekniker, Partner Stockholm | sara.partner@exempel.se | Sara Holm |
 | Koordinator | jo@exempel.se | Jo Lindqvist |
+
+### Testdata
+
+När appen startar med en tom databas läggs 12 påhittade ärenden in (`Testarenden.cs`), med historik bakåt i tiden från starten. Alla statusar finns: två i koordinatorns inkorg, ett som väntar på paketet, ett på varje steg hos verkstaden, offerter som väntar och som är besvarade, och två avslutade. Ärendena skapas med domänens egna metoder, så de följer samma regler som riktiga ärenden. Integrationstesterna lägger inte in dem, eftersom de skapar sina egna.
 
 ### Struktur
 

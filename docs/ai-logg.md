@@ -30,6 +30,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-12 | Del B: MB-5 | Skrev spärren efter fem misslyckade inloggningar inom 15 minuter (per e-post, i minnet, 429 med Retry-After) och testerna. Förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-12 | Del B: drift | Skrev Dockerfile, docker compose, render.yaml och flödet för CD i GitHub Actions, och testade imagen lokalt. | Gick igenom valen och mergade. Satte upp Render-kontot själv. |
 | 2026-12-12 | Del B: testdata | Skrev 12 påhittade ärenden i alla statusar med historik bakåt i tiden, och tester för dem. | Gick igenom och mergade. |
+| 2026-12-12 | Del B: mätvärden | Skrev beräkningen av M-1 och M-2, endpointen och rutorna i inkorgen, och redovisningen i README. | Gick igenom definitionerna och resultatet och mergade. |
 
 ## Vad jag tar med mig
 

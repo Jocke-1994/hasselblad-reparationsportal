@@ -113,6 +113,7 @@ flowchart LR
 | POST | `/api/arenden/{id}/mottagen` | Tekniker (verkstadens), Koordinator | US-2.3, MB-2 | 403, 404, 409 |
 | PUT | `/api/arenden/{id}/verkstad` | Koordinator | US-2.2 | 400, 403, 404, 409 |
 | GET | `/api/verkstader` | Koordinator | US-2.2 | 401, 403 |
+| GET | `/api/matvarden` (M-1 och M-2) | Koordinator | Mätvärden | 401, 403 |
 | GET | `/api/verkstad/arenden` (pågående, äldst först) och `?nummer=` (sökning) | Tekniker (verkstadens), Koordinator (alla, reserv enligt A-1) | US-3.1, US-2.3, MB-2 | 401, 403 |
 | GET | `/api/arenden/{id}/foljesedel` | Kund (egna) | US-1.9, MB-1 | 401, 404, 409 |
 | POST | `/api/arenden/{id}/status` | Tekniker (verkstadens) | US-3.2, MB-2, MB-3 | 400, 403, 404, 409 |
@@ -163,4 +164,4 @@ Två mätvärden som visar om portalen hjälper kunden, som i vecka 2. Båda kan
 
 Problemet i caset är mejlen "finns det något nytt?". De går inte att mäta i portalen, eftersom de kommer till supportens mejl. Antalet statusmejl per vecka före och efter är det bästa beviset. I dag är det cirka 40 i veckan, de flesta "var är min kamera?" (svaret 2026-12-11 i 02), så det är siffran att jämföra med efter införandet. M-1 och M-2 går att mäta från dag ett.
 
-I Del B mäts båda med testdata, och resultatet redovisas i README (krav för VG).
+I Del B mäts båda med testdata av `GET /api/matvarden` (bara koordinatorn), och resultatet redovisas i README (krav för VG).

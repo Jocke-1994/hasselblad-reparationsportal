@@ -104,6 +104,26 @@ button {
   margin: 0;
 }
 
+.matvarden {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.matvarden .lada {
+  margin: 0;
+}
+
+.matvarden p {
+  margin: 0;
+}
+
+.matvarden .tal {
+  margin: 4px 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
 .lank {
   border: 0;
   background: none;

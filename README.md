@@ -80,6 +80,21 @@ Alla konton är påhittade och har lösenordet `Testkonto-2026!`.
 
 När appen startar med en tom databas läggs 12 påhittade ärenden in (`Testarenden.cs`), med historik bakåt i tiden från starten. Alla statusar finns: två i koordinatorns inkorg, ett som väntar på paketet, ett på varje steg hos verkstaden, offerter som väntar och som är besvarade, och två avslutade. Ärendena skapas med domänens egna metoder, så de följer samma regler som riktiga ärenden. Integrationstesterna lägger inte in dem, eftersom de skapar sina egna.
 
+### Mätvärden
+
+De två mätvärdena från Del A (06) räknas ur databasen av `GET /api/matvarden` och visas för koordinatorn längst ner i inkorgen.
+
+| # | Mätvärde | Mål | Resultat 2026-12-12 | Når målet? |
+|---|---|---|---|---|
+| M-1 | Median från *Mottagen* till *Offert skickad* | högst 3 arbetsdagar (i dag cirka 10) | **2 arbetsdagar** (7 ärenden) | Ja |
+| M-2 | Andel offerter som besvaras inom 48 timmar | minst 80 % | **57 %** (4 av 7) | Nej |
+
+**Så räknas de**
+- **M-1:** den första *Mottagen* och den första *Offert skickad* i varje ärendes historik. Arbetsdagar är måndag–fredag på svenska datum, och helgdagar räknas inte bort.
+- **M-2:** alla besvarade offerter, plus obesvarade som är äldre än 48 timmar och alltså redan är för sena. En obesvarad offert som är yngre kan fortfarande hinna, så den räknas inte än.
+
+**Vad resultatet säger:** siffrorna kommer från testdatan (`Testarenden.cs`), inte från riktiga kunder. De visar att mätningen fungerar och att den räknar rätt, men de säger inget om hur portalen påverkar Hasselblads riktiga ledtider. Tiderna i testdatan räknas bakåt från när appen startar, så M-1 kan skilja en arbetsdag beroende på vilken veckodag appen startar. Efter införandet ska M-1 jämföras med dagens cirka 10 arbetsdagar och M-2 följas varje vecka. M-2 under målet säger då att kunderna behöver en påminnelse om offerten, och den hör till notiserna (US-1.6).
+
 ### Struktur
 
 | Mapp | Innehåll |

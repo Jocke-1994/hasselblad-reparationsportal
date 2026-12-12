@@ -1,3 +1,4 @@
+import { MatvardeRutor } from '../komponenter/MatvardeRutor'
 import { useEffect, useState } from 'react'
 import { ApiFel } from '../api/klient'
 import { inkorg, verkstadensArenden, type VerkstadRad } from '../api/personal'
@@ -85,6 +86,10 @@ export function Inkorg() {
       <h2>Ta emot ett paket</h2>
       <p className="liten">Om teknikern inte hinner kan du markera kameran mottagen själv.</p>
       <SokArende bas="/koordinator" />
+
+      <h2>Mätvärden</h2>
+      <p className="liten">Räknas ur alla verkstäders ärenden (06).</p>
+      <MatvardeRutor />
     </>
   )
 }

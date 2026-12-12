@@ -38,7 +38,8 @@ public record VerkstadRad(Guid Id, string Arendenummer, string Modell, string Se
 public record PersonalArende(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, ArendeStatus Status, DateTimeOffset Skapad,
-    string? Felorsak, string KundNamn, string? Verkstad, IReadOnlyList<Handelse> Historik);
+    string? Felorsak, string KundNamn, string? Verkstad, IReadOnlyList<Handelse> Historik,
+    IReadOnlyList<ArendeStatus> NastaSteg);
 
 public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
 {
@@ -107,7 +108,7 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
         if (hittat is not var (a, kundNamn)) return null;
 
         return new PersonalArende(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
-            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, kundNamn, a.Verkstad?.Namn, NyastForst(a));
+            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, kundNamn, a.Verkstad?.Namn, NyastForst(a), a.NastaSteg);
     }
 
     /// <summary>US-2.3: kameran har kommit fram. Null om ärendet inte finns för den här användaren.</summary>
@@ -118,6 +119,20 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
         if (a is null) return null;
 
         a.MarkeraMottagen(av, tid.GetUtcNow());
+        await lager.SparaAsync();
+        return await PersonalensAsync(arendeId, synlighet);
+    }
+
+    /// <summary>US-3.2: teknikern flyttar ärendet ett steg med en kommentar. Null om ärendet inte finns på verkstaden.</summary>
+    /// <exception cref="StatusFel">Om steget inte är tillåtet.</exception>
+    /// <exception cref="RegelFel">Om kommentaren är för lång.</exception>
+    public async Task<PersonalArende?> UppdateraStatusAsync(
+        Guid arendeId, ArendeStatus ny, string? kommentar, Guid av, Synlighet synlighet)
+    {
+        var a = await lager.HamtaForAndringAsync(arendeId, synlighet);
+        if (a is null) return null;
+
+        a.UppdateraStatus(ny, kommentar, av, tid.GetUtcNow());
         await lager.SparaAsync();
         return await PersonalensAsync(arendeId, synlighet);
     }

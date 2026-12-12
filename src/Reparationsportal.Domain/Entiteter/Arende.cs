@@ -126,6 +126,51 @@ public class Arende
         VerkstadId = verkstadId;
     }
 
+    public const int MaxKommentar = 1000;
+
+    /// <summary>
+    /// Stegen teknikern själv väljer i UC-6. Övriga byten har egna åtgärder med egna regler: Mottagen (US-2.3),
+    /// Offert skickad när offerten skrivs (US-3.3) och Under reparation när kunden godkänner (US-1.4).
+    /// </summary>
+    private static readonly Dictionary<ArendeStatus, ArendeStatus[]> TeknikernsSteg = new()
+    {
+        [ArendeStatus.Mottagen] = [ArendeStatus.Felsokning],
+        [ArendeStatus.UnderReparation] = [ArendeStatus.KlarForRetur],
+        [ArendeStatus.KlarForRetur] = [ArendeStatus.Avslutad],
+    };
+
+    /// <summary>De statusar teknikern kan välja härnäst. Tom när nästa steg är någon annans eller en egen åtgärd.</summary>
+    public IReadOnlyList<ArendeStatus> NastaSteg => TeknikernsSteg.GetValueOrDefault(Status, []);
+
+    /// <summary>
+    /// US-3.2, UC-6: teknikern flyttar ärendet ett steg och kan skriva en kommentar till kunden.
+    /// Bara stegen i <see cref="NastaSteg"/> går, så att historiken alltid följer statusdiagrammet.
+    /// </summary>
+    /// <exception cref="StatusFel">Om steget inte är tillåtet från nuvarande status. Meddelandet säger vad som går.</exception>
+    /// <exception cref="RegelFel">Om kommentaren är för lång.</exception>
+    public void UppdateraStatus(ArendeStatus ny, string? kommentar, Guid av, DateTimeOffset nu)
+    {
+        if (!NastaSteg.Contains(ny))
+        {
+            throw new StatusFel(VarforInte(ny));
+        }
+        var text = kommentar?.Trim() ?? string.Empty;
+        if (text.Length > MaxKommentar)
+        {
+            throw new RegelFel("Kommentar", $"Högst {MaxKommentar} tecken.");
+        }
+        BytStatus(ny, text, av, nu);
+    }
+
+    private string VarforInte(ArendeStatus ny) => Status switch
+    {
+        ArendeStatus.Anmald => "Kameran är inte mottagen än. Markera den mottagen först.",
+        ArendeStatus.Felsokning => $"{ny.Namn()} går inte från Felsökning. Nästa steg är att skriva offerten.",
+        ArendeStatus.OffertSkickad => "Ärendet väntar på kundens svar på offerten. Bara kunden kan godkänna den.",
+        ArendeStatus.Avslutad => "Ärendet är avslutat.",
+        _ => $"{ny.Namn()} går inte från {Status.Namn()}. Tillåtet: {string.Join(" eller ", NastaSteg.Select(s => s.Namn()))}.",
+    };
+
     /// <summary>Byter status och sparar ändringen i historiken. Alla statusbyten går hit, så att historiken alltid stämmer.</summary>
     private void BytStatus(ArendeStatus ny, string kommentar, Guid av, DateTimeOffset nu)
     {

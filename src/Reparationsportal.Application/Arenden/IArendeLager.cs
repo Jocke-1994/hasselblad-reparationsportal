@@ -11,6 +11,9 @@ public interface IArendeLager
     /// <summary>US-3.1: ärendena användaren får se som inte är avslutade, äldst först.</summary>
     Task<IReadOnlyList<VerkstadRad>> HamtaPagaendeAsync(Synlighet synlighet);
 
+    /// <summary>Ett av kundens ärenden för att ändras, med historik och offert. Null om det inte finns eller är någon annans.</summary>
+    Task<Arende?> HamtaKundensForAndringAsync(Guid arendeId, Guid kundId);
+
     /// <summary>US-2.1: anmälda ärenden utan verkstad, äldst först. Bara för koordinatorn.</summary>
     Task<IReadOnlyList<VerkstadRad>> HamtaInkorgAsync();
 

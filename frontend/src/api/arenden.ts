@@ -65,6 +65,14 @@ export function hamtaArende(id: string) {
   return hamta<KundArende>(`/api/arenden/${encodeURIComponent(id)}`)
 }
 
+/** US-1.4: kunden godkänner eller nekar offerten. Ger ApiFel 409 om den redan är besvarad. */
+export function svaraPaOffert(id: string, godkann: boolean) {
+  return hamta<KundArende>(`/api/arenden/${encodeURIComponent(id)}/offert/svar`, {
+    method: 'POST',
+    body: JSON.stringify({ godkann }),
+  })
+}
+
 export type AnmaltArende = { id: string; arendenummer: string; status: string }
 
 /** US-1.1: skickar anmälan. Svaret har ärendenumret. Adressen kommer när koordinatorn valt verkstad. */

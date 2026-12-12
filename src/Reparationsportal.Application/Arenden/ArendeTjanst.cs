@@ -143,6 +143,18 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
         return await PersonalensAsync(arendeId, synlighet);
     }
 
+    /// <summary>US-1.4: kunden godkänner eller nekar offerten. Null om ärendet inte finns eller är någon annans (MB-1).</summary>
+    /// <exception cref="StatusFel">Om det inte finns någon offert eller den redan är besvarad.</exception>
+    public async Task<KundArende?> SvaraPaOffertAsync(Guid arendeId, Guid kundId, bool godkann)
+    {
+        var a = await lager.HamtaKundensForAndringAsync(arendeId, kundId);
+        if (a is null) return null;
+
+        a.SvaraPaOffert(godkann, kundId, tid.GetUtcNow());
+        await lager.SparaAsync();
+        return await KundensAsync(arendeId, kundId);
+    }
+
     /// <summary>US-3.3: teknikern skickar felorsak och offert. Null om ärendet inte finns på verkstaden (MB-2).</summary>
     /// <exception cref="StatusFel">Om offerten redan finns eller ärendet inte är i Felsökning.</exception>
     /// <exception cref="RegelFel">Om ett fält saknas eller är fel.</exception>

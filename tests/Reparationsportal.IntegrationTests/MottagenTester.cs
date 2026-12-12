@@ -176,4 +176,4 @@ public record VerkstadRadSvar(Guid Id, string Arendenummer, string Modell, strin
 public record PersonalArendeSvar(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, string Status, DateTimeOffset Skapad,
-    string? Felorsak, string Kund, string Verkstad, List<HandelseSvar> Historik);
+    string? Felorsak, string Kund, string? Verkstad, List<HandelseSvar> Historik, List<string> NastaSteg);

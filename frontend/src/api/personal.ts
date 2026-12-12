@@ -20,6 +20,8 @@ export type PersonalArende = {
   /** Null tills koordinatorn valt verkstad (US-2.2). */
   verkstad: string | null
   historik: Handelse[]
+  /** US-3.2: statusarna teknikern kan välja härnäst. Tom när nästa steg är en egen åtgärd eller kundens. */
+  nastaSteg: Status[]
 }
 
 export type Verkstad = { id: string; namn: string; arPartner: boolean }
@@ -34,6 +36,14 @@ export function valjVerkstad(id: string, verkstadId: string) {
   return hamta<PersonalArende>(`/api/arenden/${encodeURIComponent(id)}/verkstad`, {
     method: 'PUT',
     body: JSON.stringify({ verkstadId }),
+  })
+}
+
+/** US-3.2: teknikern flyttar ärendet ett steg. Ger ApiFel 409 om steget inte går, 400 vid för lång kommentar. */
+export function uppdateraStatus(id: string, status: Status, kommentar: string) {
+  return hamta<PersonalArende>(`/api/arenden/${encodeURIComponent(id)}/status`, {
+    method: 'POST',
+    body: JSON.stringify({ status, kommentar }),
   })
 }
 

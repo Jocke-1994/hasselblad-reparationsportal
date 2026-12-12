@@ -23,6 +23,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-12 | Del B: US-2.1 | Skrev om issue #26 och #27 efter Jos svar och byggde inkorgen (API för koordinatorn, lista äldst först och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-12 | Del B: US-2.2 | Skrev valet av verkstad (domänregel mot byte efter Mottagen, API, väljare för koordinatorn och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-12 | Del B: US-3.1 | Skrev verkstadens lista (API med samma filter per verkstad, gemensam listkomponent och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
+| 2026-12-12 | Del B: US-3.2 | Skrev statusändringen (tillåtna steg i domänen, API, formulär för teknikern och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 
 ## Vad jag tar med mig
 

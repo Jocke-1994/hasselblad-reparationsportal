@@ -11,3 +11,19 @@ public enum ArendeStatus
     KlarForRetur,
     Avslutad,
 }
+
+public static class ArendeStatusText
+{
+    /// <summary>Statusen som den skrivs för människor, i felmeddelanden från domänen.</summary>
+    public static string Namn(this ArendeStatus status) => status switch
+    {
+        ArendeStatus.Anmald => "Anmäld",
+        ArendeStatus.Mottagen => "Mottagen",
+        ArendeStatus.Felsokning => "Felsökning",
+        ArendeStatus.OffertSkickad => "Offert skickad",
+        ArendeStatus.UnderReparation => "Under reparation",
+        ArendeStatus.KlarForRetur => "Klar för retur",
+        ArendeStatus.Avslutad => "Avslutad",
+        _ => status.ToString(),
+    };
+}

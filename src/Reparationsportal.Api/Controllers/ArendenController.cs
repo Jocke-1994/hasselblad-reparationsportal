@@ -61,6 +61,38 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         }
     }
 
+    /// <summary>
+    /// US-3.2: teknikern på verkstaden flyttar ärendet ett steg och skriver en kommentar till kunden.
+    /// Koordinatorn ändrar inte status i v1 (06), så bara Tekniker.
+    /// </summary>
+    [HttpPost("{id:guid}/status")]
+    [Authorize(Roles = Roller.Tekniker)]
+    public async Task<ActionResult<PersonalArendeDto>> UppdateraStatus(Guid id, NyStatusDto dto)
+    {
+        if (Synlighet() is not { } synlighet) return Forbid();
+        // Bara namnen räknas. Enum.TryParse hade också tagit "6" eller "Avslutad, Mottagen".
+        if (!Enum.GetNames<ArendeStatus>().Contains(dto.Status))
+        {
+            ModelState.AddModelError(nameof(dto.Status), "Okänd status.");
+            return ValidationProblem(ModelState);
+        }
+        try
+        {
+            var p = await arenden.UppdateraStatusAsync(id, Enum.Parse<ArendeStatus>(dto.Status!), dto.Kommentar, AnvandarId(), synlighet);
+            // En annan verkstads ärende ger 404 och ändras inte (MB-2).
+            return p is null ? ArendetFinnsInte() : TillDto(p);
+        }
+        catch (RegelFel fel)
+        {
+            ModelState.AddModelError(fel.Falt, fel.Message);
+            return ValidationProblem(ModelState);
+        }
+        catch (StatusFel fel)
+        {
+            return Problem(title: fel.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+    }
+
     /// <summary>US-2.2: koordinatorn väljer eller byter verkstad, så länge kameran inte har kommit fram.</summary>
     [HttpPut("{id:guid}/verkstad")]
     [Authorize(Roles = Roller.Koordinator)]
@@ -162,5 +194,6 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
     private static PersonalArendeDto TillDto(PersonalArende p) =>
         new(p.Id, p.Arendenummer, p.Modell, p.Serienummer, p.Felbeskrivning, p.Garanti, p.Inkopsdatum,
             p.Status.ToString(), p.Skapad, p.Felorsak, p.KundNamn, p.Verkstad,
-            p.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)));
+            p.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)),
+            p.NastaSteg.Select(s => s.ToString()));
 }

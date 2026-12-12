@@ -110,6 +110,18 @@ textarea {
   width: auto;
 }
 
+.val {
+  border: 0;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+.val legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
 .knappar {
   display: flex;
   gap: 16px;

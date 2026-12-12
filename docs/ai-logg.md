@@ -21,6 +21,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-11 | Kundsvar från Jo | Förde in svaren ordagrant i 02 och listade vad de ändrar, bland annat att A-11 inte stämmer. | Skickade frågorna, tog emot svaren och mergade. |
 | 2026-12-12 | Del B: A-11 ändras | Tog bort att nya ärenden hamnar i Göteborg (domän, migrering, sidor och tester) och skrev om UC-2, US-2.1, US-2.2 och US-2.3 efter svaret. | Bestämde att göra det före US-2.1 och gick igenom ändringen. |
 | 2026-12-12 | Del B: US-2.1 | Skrev om issue #26 och #27 efter Jos svar och byggde inkorgen (API för koordinatorn, lista äldst först och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
+| 2026-12-12 | Del B: US-2.2 | Skrev valet av verkstad (domänregel mot byte efter Mottagen, API, väljare för koordinatorn och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 
 ## Vad jag tar med mig
 

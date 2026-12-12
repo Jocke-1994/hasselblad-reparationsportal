@@ -4,6 +4,7 @@ import { statustext } from '../api/arenden'
 import { ApiFel } from '../api/klient'
 import { hamtaPersonalArende, markeraMottagen, type PersonalArende } from '../api/personal'
 import { useAuth } from '../auth/AuthContext'
+import { ValjVerkstad } from '../komponenter/ValjVerkstad'
 
 const dag = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' })
 const dagOchTid = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -11,8 +12,8 @@ const dagOchTid = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'sho
 type Lage = { typ: 'hamtar' } | { typ: 'klar'; arende: PersonalArende } | { typ: 'saknas' } | { typ: 'fel' }
 
 /**
- * V-8 Ärendet för tekniker och koordinator (US-2.3). Statusbyten och offert läggs till i US-3.2 och US-3.3,
- * fördelning i US-2.2.
+ * V-8 Ärendet för tekniker och koordinator (US-2.3), med koordinatorns val av verkstad (V-6, US-2.2).
+ * Statusbyten och offert läggs till i US-3.2 och US-3.3.
  */
 export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' }) {
   const { id = '' } = useParams()
@@ -20,6 +21,7 @@ export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' 
   const [lage, setLage] = useState<Lage>({ typ: 'hamtar' })
   const [markerar, setMarkerar] = useState(false)
   const [meddelande, setMeddelande] = useState<string | null>(null)
+  const [klart, setKlart] = useState<string | null>(null)
 
   const hamta = useCallback(() => {
     let aktuell = true
@@ -38,18 +40,29 @@ export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' 
 
   useEffect(hamta, [hamta])
 
+  /** Någon annan hann före (409). Visa det och hämta ärendet som det är nu. */
+  function hannFore(text: string) {
+    setKlart(null)
+    setMeddelande(text)
+    hamta()
+  }
+
+  function verkstadSparad(arende: PersonalArende) {
+    setMeddelande(null)
+    setLage({ typ: 'klar', arende })
+    setKlart(`Sparat. Kunden ser nu adressen till ${arende.verkstad}.`)
+  }
+
   async function mottagen() {
+    setKlart(null)
     setMeddelande(null)
     setMarkerar(true)
     try {
       setLage({ typ: 'klar', arende: await markeraMottagen(id) })
     } catch (err) {
       if (err instanceof ApiFel && err.status === 401) loggaUt()
-      else if (err instanceof ApiFel && err.status === 409) {
-        // Någon annan hann före. Visa det och hämta ärendet som det är nu.
-        setMeddelande(err.message)
-        hamta()
-      } else setMeddelande('Det gick inte att spara. Försök igen.')
+      else if (err instanceof ApiFel && err.status === 409) hannFore(err.message)
+      else setMeddelande('Det gick inte att spara. Försök igen.')
     } finally {
       setMarkerar(false)
     }
@@ -97,10 +110,8 @@ export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' 
         </dl>
       </div>
 
-      {a.status === 'Anmald' && !a.verkstad && (
-        <div className="lada atgard">
-          <p>Ärendet har ingen verkstad än. Kunden får adressen och kan skicka kameran först när verkstaden är vald.</p>
-        </div>
+      {bas === '/koordinator' && a.status === 'Anmald' && (
+        <ValjVerkstad arende={a} sparad={verkstadSparad} hannFore={hannFore} />
       )}
       {a.status === 'Anmald' && a.verkstad && (
         <div className="lada atgard">
@@ -111,6 +122,7 @@ export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' 
         </div>
       )}
       {meddelande && <p className="fel" role="alert">{meddelande}</p>}
+      {klart && <p className="klart" role="status">{klart}</p>}
 
       <h2>Historik</h2>
       <ol className="historik">

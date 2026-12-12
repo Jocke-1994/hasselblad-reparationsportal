@@ -62,6 +62,29 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
     /// <summary>US-1.2: kundens egna ärenden, nyaste först.</summary>
     public Task<IReadOnlyList<ArendeRad>> MinaAsync(Guid kundId) => lager.HamtaForKundAsync(kundId);
 
+    /// <summary>US-2.2: verkstäderna koordinatorn kan välja mellan.</summary>
+    public Task<IReadOnlyList<Verkstad>> VerkstaderAsync() => lager.HamtaVerkstaderAsync();
+
+    /// <summary>
+    /// US-2.2: koordinatorn väljer verkstad. Kunden ser då verkstadens adress, och teknikerna där ser ärendet.
+    /// Null om ärendet inte finns.
+    /// </summary>
+    /// <exception cref="RegelFel">Om verkstaden inte finns.</exception>
+    /// <exception cref="StatusFel">Om kameran redan är mottagen.</exception>
+    public async Task<PersonalArende?> ValjVerkstadAsync(Guid arendeId, Guid verkstadId)
+    {
+        var a = await lager.HamtaForAndringAsync(arendeId, Synlighet.AllaVerkstader);
+        if (a is null) return null;
+        if ((await lager.HamtaVerkstaderAsync()).All(v => v.Id != verkstadId))
+        {
+            throw new RegelFel("VerkstadId", "Välj en verkstad i listan.");
+        }
+
+        a.ValjVerkstad(verkstadId);
+        await lager.SparaAsync();
+        return await PersonalensAsync(arendeId, Synlighet.AllaVerkstader);
+    }
+
     /// <summary>US-2.1: koordinatorns inkorg, nya ärenden som väntar på verkstad, äldst först.</summary>
     public Task<IReadOnlyList<VerkstadRad>> InkorgAsync() => lager.HamtaInkorgAsync();
 

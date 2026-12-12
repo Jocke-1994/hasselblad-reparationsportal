@@ -40,9 +40,9 @@ public class InkorgTester
         await AnmaldForAsync(factory, sedan.Id, TimeSpan.FromDays(2)); // det senast anmälda har väntat längst
         var jo = await factory.InloggadKlientAsync("jo@exempel.se");
 
-        var rader = await jo.GetFromJsonAsync<List<VerkstadRadSvar>>("/api/arenden/inkorg");
+        var rader = (await jo.GetFromJsonAsync<List<VerkstadRadSvar>>("/api/arenden/inkorg"))!;
 
-        Assert.Equal([sedan.Id, forst.Id], rader!.Select(r => r.Id));
+        Assert.Equal([sedan.Id, forst.Id], rader.Select(r => r.Id));
         Assert.Equal("Kalle Nyström", rader[0].Kund);
         Assert.Equal(sedan.Arendenummer, rader[0].Arendenummer);
         Assert.All(rader, r => Assert.Equal("Anmald", r.Status));

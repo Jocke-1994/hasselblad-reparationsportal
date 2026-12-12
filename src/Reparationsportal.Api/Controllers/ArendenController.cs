@@ -61,6 +61,33 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         }
     }
 
+    /// <summary>US-2.2: koordinatorn väljer eller byter verkstad, så länge kameran inte har kommit fram.</summary>
+    [HttpPut("{id:guid}/verkstad")]
+    [Authorize(Roles = Roller.Koordinator)]
+    public async Task<ActionResult<PersonalArendeDto>> ValjVerkstad(Guid id, ValjVerkstadDto dto)
+    {
+        try
+        {
+            var p = await arenden.ValjVerkstadAsync(id, dto.VerkstadId!.Value);
+            return p is null ? ArendetFinnsInte() : TillDto(p);
+        }
+        catch (RegelFel fel)
+        {
+            ModelState.AddModelError(fel.Falt, fel.Message);
+            return ValidationProblem(ModelState);
+        }
+        catch (StatusFel fel)
+        {
+            return Problem(title: fel.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+    }
+
+    /// <summary>US-2.2: verkstäderna att välja mellan, Göteborg först.</summary>
+    [HttpGet("~/api/verkstader")]
+    [Authorize(Roles = Roller.Koordinator)]
+    public async Task<IEnumerable<VerkstadDto>> Verkstader() =>
+        (await arenden.VerkstaderAsync()).Select(v => new VerkstadDto(v.Id, v.Namn, v.ArPartner));
+
     /// <summary>
     /// US-2.1: koordinatorns inkorg, anmälda ärenden som väntar på att verkstaden väljs, äldst först.
     /// Ärenden utan verkstad hör inte till någon tekniker, så bara koordinatorn får listan.

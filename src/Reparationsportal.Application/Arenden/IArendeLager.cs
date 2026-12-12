@@ -5,6 +5,9 @@ namespace Reparationsportal.Application.Arenden;
 /// <summary>Där ärendena sparas. Infrastrukturen skriver mot databasen, så att Application inte behöver känna till EF Core.</summary>
 public interface IArendeLager
 {
+    /// <summary>Alla verkstäder, Göteborg först och sedan partnerna i bokstavsordning.</summary>
+    Task<IReadOnlyList<Verkstad>> HamtaVerkstaderAsync();
+
     /// <summary>US-2.1: anmälda ärenden utan verkstad, äldst först. Bara för koordinatorn.</summary>
     Task<IReadOnlyList<VerkstadRad>> HamtaInkorgAsync();
 

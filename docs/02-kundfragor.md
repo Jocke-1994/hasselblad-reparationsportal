@@ -29,12 +29,12 @@ Frågestunden blev inte av. De här frågorna står kvar till kunden och tas upp
 2. Vad ska absolut inte vara med i portalen?
 3. ~~Vilka steg går ett ärende igenom, från anmälan till att kameran är tillbaka hos kunden?~~ Besvarad i fråga 1, 3 och 4.
 4. ~~Vem får ändra status på ett ärende?~~ Besvarad i fråga 1 och 8 (teknikern, koordinatorn som reserv).
-5. Hur ska kunden bli uppdaterad?
-6. Hur många mejl om status får ni i veckan i dag?
-7. Hur lång tid tar det i dag från att kameran kommer in till att offerten går ut?
+5. ~~Hur ska kunden bli uppdaterad?~~ Besvarad 2026-12-11 (notis i ärendet, mejl är Could).
+6. ~~Hur många mejl om status får ni i veckan i dag?~~ Besvarad 2026-12-11 (ungefär 40).
+7. ~~Hur lång tid tar det i dag från att kameran kommer in till att offerten går ut?~~ Besvarad 2026-12-11 (ungefär 10 arbetsdagar).
 8. ~~Vad skiljer en garantireparation från en vanlig reparation?~~ Besvarad i fråga 3 (offert på 0 kr).
 
-Fråga 5–7 skickades till Jo 2026-12-09, se "Till Jo" nedan. Fråga 6 och 7 behövs för att få ett utgångsläge till mätvärdena i [06 Teknisk plan](06-teknisk-plan.md).
+Fråga 5–7 skickades till Jo 2026-12-09 och besvarades 2026-12-11, se "Till Jo" nedan. Fråga 6 och 7 behövs för att få ett utgångsläge till mätvärdena i [06 Teknisk plan](06-teknisk-plan.md).
 
 ## Om svaren kommer
 
@@ -49,11 +49,21 @@ Nytt:
 A-1. Teknikern markerar som mottagen, SK har det inte som primär arbetsuppgift men kan göra det vid behov.
 A-4. Ärenden som närmar sig 14 dagar är "should". 
 Ny fråga 2. Ärendenummer, adress och sökning på ärendenummer är Must. Följesedel är Should.
-A-11. Alla paket skickas till Göteborg, SK skickar vidare vid behov enligt rutin. 
+~~A-11. Alla paket skickas till Göteborg, SK skickar vidare vid behov enligt rutin.~~ Gäller inte längre, se svaret 2026-12-11 nedan.
 Fråga 3. Alltid offert, även vid garanti (0 kr). US-3.4 struken, garanti blir ett kryss i US-3.3.
 
-Till Jo.
-- Hur många mail om status på ärenden får ni per vecka? 
+Till Jo (skickat 2026-12-09, svar 2026-12-11).
+- Hur många mail om status på ärenden får ni per vecka?
+  **Svar (2026-12-11):** "Ungefär 40 mejl i veckan, och de flesta är "var är min kamera?"."
 - Om status ändras, ska en notis gå ut till kund? Om ja, hur?
+  **Svar (2026-12-11):** "Ja. Kunden får ett mejl när ärendet är Mottaget, när offerten är klar och när reparationen är klar. I v1 räcker det att notisen syns i ärendet, riktigt mejl är Could."
 - För bekräftelse, alla paket går till Göteborg, service koordinator ska sen skicka vidare paketen till rätt plats?
+  **Svar (2026-12-11):** "Nej, vi skickar inte vidare. Koordinatorn väljer verkstad innan kunden skickar, och kunden ser adressen i ärendet. Göteborg tar alla modeller, partnern bara äldre och enklare."
 - För att kunna se en skillnad, hur lång tid tar det idag från att utrustning skickas, till att en offert går ut? Hur lång tid borde det ta?
+  **Svar (2026-12-11):** "I dag tar det ungefär 10 arbetsdagar från att vi fått paketet till offert. Målet är 3 arbetsdagar från Mottagen."
+
+### Vad svaren 2026-12-11 ändrar
+
+- **A-11 stämmer inte.** Paketen går inte via Göteborg. Koordinatorn väljer verkstad medan ärendet är *Anmält*, och först då ser kunden adressen att skicka till. Det ändrar ordningen i UC-2: *Fördela* (US-2.2) kommer före *Mottagen* (US-2.3), och den som markerar mottagen är teknikern på den valda verkstaden, även en partner. Inkorgen (US-2.1) visar anmälda ärenden som inte är fördelade. Påverkar 03 (UC-1, UC-2), 04 (US-1.1, US-2.1, US-2.2, US-2.3) och 06 (VerkstadId vid anmälan).
+- **Notiser:** vid *Mottagen*, *Offert skickad* och *Klar för retur* ska kunden se en notis i ärendet. Det är v1. Riktigt mejl är Could, och US-1.6 smalnar av till de tre händelserna. Påverkar 04 och UC-5.
+- **Utgångsläge för mätvärdena:** ungefär 40 statusmejl i veckan, och ungefär 10 arbetsdagar från att paketet kommit till offert. Målet är 3 arbetsdagar från *Mottagen*. Påverkar 06 (mätvärden).

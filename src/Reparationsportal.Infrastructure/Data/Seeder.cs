@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Reparationsportal.Domain;
 using Reparationsportal.Domain.Entiteter;
 
 namespace Reparationsportal.Infrastructure.Data;
 
-/// <summary>Lägger in rollerna och testkontona om de saknas. Går att köra flera gånger.</summary>
-public class Seeder(RoleManager<IdentityRole<Guid>> roller, UserManager<Anvandare> anvandare)
+/// <summary>Lägger in rollerna och testkontona om de saknas, och testärendena om databasen saknar ärenden. Går att köra flera gånger.</summary>
+public class Seeder(RoleManager<IdentityRole<Guid>> roller, UserManager<Anvandare> anvandare, AppDbContext db, TimeProvider tid)
 {
-    public async Task KorAsync()
+    /// <param name="medArenden">Lägg in testärendena (<see cref="Testarenden"/>). Av i testerna, som skapar sina egna ärenden.</param>
+    public async Task KorAsync(bool medArenden = false)
     {
         foreach (var roll in Roller.Alla)
         {
@@ -31,6 +33,17 @@ public class Seeder(RoleManager<IdentityRole<Guid>> roller, UserManager<Anvandar
             };
             Kontrollera(await anvandare.CreateAsync(anv, Testdata.TestLosenord));
             Kontrollera(await anvandare.AddToRoleAsync(anv, konto.Roll));
+        }
+
+        if (medArenden && !await db.Arenden.AnyAsync())
+        {
+            var id = new Dictionary<string, Guid>();
+            foreach (var konto in Testdata.Konton)
+            {
+                id[konto.Epost] = (await anvandare.FindByEmailAsync(konto.Epost))!.Id;
+            }
+            db.Arenden.AddRange(Testarenden.Skapa(tid.GetUtcNow(), epost => id[epost]));
+            await db.SaveChangesAsync();
         }
     }
 

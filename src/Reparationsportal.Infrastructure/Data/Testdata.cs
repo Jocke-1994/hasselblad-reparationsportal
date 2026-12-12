@@ -26,6 +26,8 @@ public static class Testdata
     [
         new("elin@exempel.se", "Elin Bergström", Roller.Kund),
         new("kalle@exempel.se", "Kalle Nyström", Roller.Kund),
+        new("nora@exempel.se", "Nora Lund", Roller.Kund),
+        new("oskar@exempel.se", "Oskar Ek", Roller.Kund),
         new("ahmed@exempel.se", "Ahmed Karimi", Roller.Tekniker, Goteborg),
         new("sara.partner@exempel.se", "Sara Holm", Roller.Tekniker, PartnerStockholm),
         new("jo@exempel.se", "Jo Lindqvist", Roller.Koordinator),

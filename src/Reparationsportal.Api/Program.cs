@@ -48,11 +48,12 @@ if (app.Environment.IsDevelopment())
 }
 
 // Databasen skapas och migreras när appen startar, och roller och testkonton läggs in om de saknas.
+// Testärendena läggs in överallt utom i integrationstesterna, som skapar sina egna.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
-    await scope.ServiceProvider.GetRequiredService<Seeder>().KorAsync();
+    await scope.ServiceProvider.GetRequiredService<Seeder>().KorAsync(medArenden: !app.Environment.IsEnvironment("Testing"));
 }
 
 // I Docker ligger den byggda frontenden i wwwroot (se Dockerfile). Lokalt och i testerna finns den inte,

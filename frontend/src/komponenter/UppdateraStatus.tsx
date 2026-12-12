@@ -6,7 +6,6 @@ import { useAuth } from '../auth/AuthContext'
 
 /** Vad teknikern ser när nästa steg inte är en status att välja (UC-6, felflöde 2b). */
 const vantar: Partial<Record<Status, string>> = {
-  Felsokning: 'Nästa steg är att skriva offerten till kunden.',
   OffertSkickad: 'Ärendet väntar på kundens svar på offerten. Bara kunden kan godkänna den.',
 }
 

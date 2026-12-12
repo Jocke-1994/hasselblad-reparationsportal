@@ -52,8 +52,9 @@ erDiagram
         guid Id PK
         guid ArendeId FK "unik"
         string Atgard
-        decimal BeloppKr ">= 0"
-        int BeraknadeDagar
+        int BeloppKr "hela kronor, >= 0"
+        int BeraknadeDagar "1-365 arbetsdagar"
+        bool Garanti "teknikerns bedömning, ger 0 kr"
         datetime Skickad
         enum Svar "Obesvarad | Godkand | Nekad"
         datetime Besvarad

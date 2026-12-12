@@ -1,4 +1,4 @@
-import type { Handelse, Status } from './arenden'
+import type { Handelse, Offert, Status } from './arenden'
 import { hamta } from './klient'
 
 /** En rad i tekniker- och koordinatorlistorna. Har kundens namn. */
@@ -22,6 +22,7 @@ export type PersonalArende = {
   historik: Handelse[]
   /** US-3.2: statusarna teknikern kan välja härnäst. Tom när nästa steg är en egen åtgärd eller kundens. */
   nastaSteg: Status[]
+  offert: Offert | null
 }
 
 export type Verkstad = { id: string; namn: string; arPartner: boolean }
@@ -44,6 +45,22 @@ export function uppdateraStatus(id: string, status: Status, kommentar: string) {
   return hamta<PersonalArende>(`/api/arenden/${encodeURIComponent(id)}/status`, {
     method: 'POST',
     body: JSON.stringify({ status, kommentar }),
+  })
+}
+
+export type NyOffert = {
+  felorsak: string
+  atgard: string
+  beloppKr: number | null
+  beraknadeDagar: number | null
+  garanti: boolean
+}
+
+/** US-3.3: skickar felorsak och offert. Ger ApiFel 400 med fältfel, eller 409 om en offert redan finns. */
+export function skickaOffert(id: string, offert: NyOffert) {
+  return hamta<PersonalArende>(`/api/arenden/${encodeURIComponent(id)}/offert`, {
+    method: 'POST',
+    body: JSON.stringify(offert),
   })
 }
 

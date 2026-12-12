@@ -4,6 +4,8 @@ import { statustext } from '../api/arenden'
 import { ApiFel } from '../api/klient'
 import { hamtaPersonalArende, markeraMottagen, type PersonalArende } from '../api/personal'
 import { useAuth } from '../auth/AuthContext'
+import { OffertVisning } from '../komponenter/OffertVisning'
+import { SkrivOffert } from '../komponenter/SkrivOffert'
 import { UppdateraStatus } from '../komponenter/UppdateraStatus'
 import { ValjVerkstad } from '../komponenter/ValjVerkstad'
 
@@ -14,7 +16,7 @@ type Lage = { typ: 'hamtar' } | { typ: 'klar'; arende: PersonalArende } | { typ:
 
 /**
  * V-8 Ärendet för tekniker och koordinator (US-2.3), med koordinatorns val av verkstad (V-6, US-2.2).
- * Teknikern flyttar ärendet vidare med status och kommentar (US-3.2). Offerten läggs till i US-3.3.
+ * Teknikern flyttar ärendet vidare med status och kommentar (US-3.2) och skriver offerten (US-3.3).
  */
 export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' }) {
   const { id = '' } = useParams()
@@ -52,6 +54,12 @@ export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' 
     setMeddelande(null)
     setLage({ typ: 'klar', arende })
     setKlart(`Sparat. Kunden ser nu status ${statustext[arende.status]}.`)
+  }
+
+  function offertSkickad(arende: PersonalArende) {
+    setMeddelande(null)
+    setLage({ typ: 'klar', arende })
+    setKlart('Offerten är skickad. Kunden kan nu godkänna eller neka den.')
   }
 
   function verkstadSparad(arende: PersonalArende) {
@@ -128,7 +136,11 @@ export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' 
           </button>
         </div>
       )}
-      {bas === '/tekniker' && a.status !== 'Anmald' && (
+      {a.offert && <OffertVisning offert={a.offert} />}
+      {bas === '/tekniker' && a.status === 'Felsokning' && !a.offert && (
+        <SkrivOffert arende={a} sparad={offertSkickad} hannFore={hannFore} />
+      )}
+      {bas === '/tekniker' && a.status !== 'Anmald' && a.status !== 'Felsokning' && (
         <UppdateraStatus key={a.status} arende={a} sparad={statusSparad} hannFore={hannFore} />
       )}
       {meddelande && <p className="fel" role="alert">{meddelande}</p>}

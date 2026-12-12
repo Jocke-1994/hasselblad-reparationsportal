@@ -280,6 +280,47 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
                     b.ToTable("Arenden", (string)null);
                 });
 
+            modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Offert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ArendeId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Atgard")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("BeloppKr")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BeraknadeDagar")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Besvarad")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Garanti")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Skickad")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Svar")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArendeId")
+                        .IsUnique();
+
+                    b.ToTable("Offerter", (string)null);
+                });
+
             modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Statushandelse", b =>
                 {
                     b.Property<Guid>("Id")
@@ -440,6 +481,15 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
                     b.Navigation("Verkstad");
                 });
 
+            modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Offert", b =>
+                {
+                    b.HasOne("Reparationsportal.Domain.Entiteter.Arende", null)
+                        .WithOne("Offert")
+                        .HasForeignKey("Reparationsportal.Domain.Entiteter.Offert", "ArendeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Statushandelse", b =>
                 {
                     b.HasOne("Reparationsportal.Domain.Entiteter.Anvandare", null)
@@ -458,6 +508,8 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
             modelBuilder.Entity("Reparationsportal.Domain.Entiteter.Arende", b =>
                 {
                     b.Navigation("Historik");
+
+                    b.Navigation("Offert");
                 });
 #pragma warning restore 612, 618
         }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { hamtaArende, statustext, type KundArende } from '../api/arenden'
 import { ApiFel } from '../api/klient'
+import { OffertVisning } from '../komponenter/OffertVisning'
 import { useAuth } from '../auth/AuthContext'
 
 const dag = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -94,6 +95,8 @@ function Arendet({ a }: { a: KundArende }) {
           </div>
         )}
       </div>
+
+      {a.offert && <OffertVisning offert={a.offert} />}
 
       <h2>Historik</h2>
       <ol className="historik">

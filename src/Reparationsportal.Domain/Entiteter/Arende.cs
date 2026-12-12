@@ -43,6 +43,9 @@ public class Arende
     public string? Felorsak { get; private set; }
     public DateTimeOffset Skapad { get; private set; }
 
+    /// <summary>Teknikerns offert. Null tills den är skickad (US-3.3).</summary>
+    public Offert? Offert { get; private set; }
+
     private readonly List<Statushandelse> _historik = [];
     public IReadOnlyList<Statushandelse> Historik => _historik;
 
@@ -160,6 +163,64 @@ public class Arende
             throw new RegelFel("Kommentar", $"Högst {MaxKommentar} tecken.");
         }
         BytStatus(ny, text, av, nu);
+    }
+
+    public const int MaxText = 2000;
+    public const int MaxBeloppKr = 1_000_000;
+    public const int MaxDagar = 365;
+
+    /// <summary>
+    /// US-3.3, UC-3: teknikern skriver felorsak och offert, och ärendet får status Offert skickad (UC-6 ingår).
+    /// Gäller garantin blir beloppet 0 kr, oavsett vad som står i beloppet. Kunden svarar ändå (kundsvar 3).
+    /// </summary>
+    /// <exception cref="StatusFel">Om en offert redan finns, eller om ärendet inte är i Felsökning.</exception>
+    /// <exception cref="RegelFel">Om ett fält saknas eller ligger utanför gränserna. Fältet står i felet.</exception>
+    public void SkickaOffert(
+        string? felorsak, string? atgard, int? beloppKr, int? beraknadeDagar, bool garanti, Guid av, DateTimeOffset nu)
+    {
+        // Offerten först: kriteriet "en offert finns redan" ska ge det svaret även när statusen har gått vidare.
+        if (Offert is not null)
+        {
+            throw new StatusFel("Offerten är redan skickad.");
+        }
+        if (Status != ArendeStatus.Felsokning)
+        {
+            throw new StatusFel($"Offerten skrivs när ärendet är i Felsökning. Nu är det {Status.Namn()}.");
+        }
+
+        var orsak = Kravs(felorsak, nameof(Felorsak), "Skriv vad som är fel.");
+        var gora = Kravs(atgard, "Atgard", "Skriv vad som ska göras.");
+        var belopp = garanti ? 0 : beloppKr ?? -1;
+        if (belopp is < 0 or > MaxBeloppKr)
+        {
+            throw new RegelFel("BeloppKr", "Ange ett belopp i hela kronor, 0 eller mer.");
+        }
+        if (beraknadeDagar is not (>= 1 and <= MaxDagar))
+        {
+            throw new RegelFel("BeraknadeDagar", $"Ange beräknad tid, 1–{MaxDagar} arbetsdagar.");
+        }
+
+        Felorsak = orsak;
+        Offert = new Offert
+        {
+            Id = Guid.NewGuid(),
+            ArendeId = Id,
+            Atgard = gora,
+            BeloppKr = belopp,
+            BeraknadeDagar = beraknadeDagar.Value,
+            Garanti = garanti,
+            Skickad = nu,
+            Svar = OffertSvar.Obesvarad,
+        };
+        BytStatus(ArendeStatus.OffertSkickad, "Offerten är klar. Godkänn eller neka den här i ärendet.", av, nu);
+    }
+
+    private static string Kravs(string? text, string falt, string meddelande)
+    {
+        var trimmad = text?.Trim() ?? string.Empty;
+        if (trimmad.Length == 0) throw new RegelFel(falt, meddelande);
+        if (trimmad.Length > MaxText) throw new RegelFel(falt, $"Högst {MaxText} tecken.");
+        return trimmad;
     }
 
     private string VarforInte(ArendeStatus ny) => Status switch

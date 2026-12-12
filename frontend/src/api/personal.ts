@@ -87,3 +87,14 @@ export function hamtaPersonalArende(id: string) {
 export function markeraMottagen(id: string) {
   return hamta<PersonalArende>(`/api/arenden/${encodeURIComponent(id)}/mottagen`, { method: 'POST' })
 }
+
+/** M-1 och M-2 i 06, räknade ur databasen (bara koordinatorn). */
+export type Matvarden = {
+  m1: { antal: number; medianArbetsdagar: number | null; malArbetsdagar: number }
+  m2: { raknade: number; inomTid: number; andel: number | null; mal: number }
+  beraknad: string
+}
+
+export function matvarden() {
+  return hamta<Matvarden>('/api/matvarden')
+}

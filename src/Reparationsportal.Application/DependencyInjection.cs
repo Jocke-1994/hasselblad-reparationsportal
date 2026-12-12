@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Reparationsportal.Application.Arenden;
 using Reparationsportal.Application.Auth;
+using Reparationsportal.Application.Matvarden;
 
 namespace Reparationsportal.Application;
 
@@ -12,6 +13,7 @@ public static class DependencyInjection
         // Singleton: räkningen av misslyckade inloggningar måste gälla mellan anropen (MB-5).
         services.AddSingleton<Inloggningsgrans>();
         services.AddScoped<ArendeTjanst>();
+        services.AddScoped<MatvardeTjanst>();
         return services;
     }
 }

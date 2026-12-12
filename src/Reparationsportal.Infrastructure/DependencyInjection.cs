@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<ITokenUtfardare, TokenUtfardare>();
         services.AddScoped<IArendeLager, ArendeLager>();
+        services.AddScoped<Application.Matvarden.IMatvardeLager, Matvarden.MatvardeLager>();
         services.AddScoped<Seeder>();
         return services;
     }

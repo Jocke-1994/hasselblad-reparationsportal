@@ -45,6 +45,23 @@ npm run dev
 
 Tester: `dotnet test`
 
+### Köra i Docker
+
+Samma image som driftsätts: API:t serverar den byggda frontenden, så allt finns på en adress.
+
+```bash
+# .env (ignoreras av git):  JWT_NYCKEL=<minst 32 slumpade tecken>
+docker compose up --build
+# http://localhost:8080
+```
+
+### Driftsättning
+
+- **Var:** Render, gratisnivån, som en Docker-tjänst (`render.yaml`). Databasen är en SQLite-fil i containern, så den nollställs vid varje driftsättning, och testkontona läggs in igen vid start. På gratisnivån somnar appen efter 15 minuter utan trafik, och första anropet tar då runt en halv minut.
+- **CI** (`ci.yml`) bygger och testar backend, frontend och Docker-imagen i varje PR.
+- **CD** (`deploy.yml`): när CI är grön på main startar GitHub Actions en driftsättning på Render och väntar tills den nya versionen svarar på `/api/halsa`.
+- **Hemligheter:** JWT-nyckeln slumpas fram av Render och finns bara där. Adressen för att starta en driftsättning är en hemlighet i GitHub (`RENDER_DEPLOY_HOOK`). Inget av dem finns i repot.
+
 ### Testkonton
 
 Alla konton är påhittade och har lösenordet `Testkonto-2026!`.

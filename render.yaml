@@ -1,0 +1,14 @@
+# Render Blueprint: Render läser filen när tjänsten skapas från repot.
+services:
+  - type: web
+    name: hasselblad-reparationsportal
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/halsa
+    # Driftsättningen startas från GitHub Actions när CI är grön på main (deploy.yml), inte vid varje push.
+    autoDeployTrigger: "off"
+    envVars:
+      # Render slumpar fram nyckeln och sparar den hos sig. Den finns aldrig i repot.
+      - key: Jwt__Nyckel
+        generateValue: true

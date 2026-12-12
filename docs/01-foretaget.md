@@ -66,7 +66,7 @@ Bygger på antagandena i [02 Kundfrågor](02-kundfragor.md), eftersom kunden int
 **Med:**
 
 - Kunden skapar konto, anmäler en reparation (en kamera per ärende) och ser sina ärenden med status och historik.
-- Koordinatorn ser nya ärenden, markerar kameran mottagen och fördelar ärendet till Göteborg eller en servicepartner.
+- Koordinatorn ser nya ärenden och väljer verkstad, Göteborg eller en servicepartner, innan kunden skickar kameran. Teknikern på verkstaden markerar kameran mottagen.
 - Teknikern ser sin verkstads ärenden, uppdaterar status med en kommentar och skriver en offert.
 - Kunden godkänner eller nekar offerten i portalen.
 - Inloggning med tre roller (Kund, Tekniker, Koordinator), där varje roll bara ser sin egen data.

@@ -18,6 +18,8 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-11 | Del B: US-1.2 | Skrev listan Mina ärenden (API, sida med tomt läge och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-11 | Del B: US-1.3 | Skrev ärendets sida (API med 404 för andras ärenden, historik, felorsak och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-11 | Del B: US-2.3 | Skrev sökning på ärendenummer och Mottagen (domänregel, behörighet per verkstad, personalens vy och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
+| 2026-12-11 | Kundsvar från Jo | Förde in svaren ordagrant i 02 och listade vad de ändrar, bland annat att A-11 inte stämmer. | Skickade frågorna, tog emot svaren och mergade. |
+| 2026-12-12 | Del B: A-11 ändras | Tog bort att nya ärenden hamnar i Göteborg (domän, migrering, sidor och tester) och skrev om UC-2, US-2.1, US-2.2 och US-2.3 efter svaret. | Bestämde att göra det före US-2.1 och gick igenom ändringen. |
 
 ## Vad jag tar med mig
 

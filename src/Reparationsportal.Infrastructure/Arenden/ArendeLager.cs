@@ -10,9 +10,6 @@ public class ArendeLager(AppDbContext db) : IArendeLager
 {
     private const int MaxForsok = 3;
 
-    public async Task<Verkstad> HamtaMottagandeVerkstadAsync() =>
-        await db.Verkstader.SingleAsync(v => !v.ArPartner);
-
     public async Task<Arende> SparaNyttAsync(int ar, Func<int, Arende> skapa)
     {
         for (var forsok = 1; ; forsok++)

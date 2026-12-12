@@ -7,6 +7,6 @@ public class Verkstad
     public string Namn { get; set; } = string.Empty;
     public bool ArPartner { get; set; }
 
-    /// <summary>Dit kunden skickar kameran. Visas efter anmälan (A-11, ny fråga 2).</summary>
+    /// <summary>Dit kunden skickar kameran. Visas i ärendet när koordinatorn valt verkstaden (svaret 2026-12-11, ny fråga 2).</summary>
     public string Adress { get; set; } = string.Empty;
 }

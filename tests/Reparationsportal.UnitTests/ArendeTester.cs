@@ -7,20 +7,20 @@ namespace Reparationsportal.UnitTests;
 public class ArendeTester
 {
     private static readonly Guid Kund = Guid.NewGuid();
-    private static readonly Guid Goteborg = Guid.NewGuid();
     private static readonly DateTimeOffset Nu = new(2026, 12, 11, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly Idag = new(2026, 12, 11);
 
     private static Arende Anmal(bool garanti = false, DateOnly? inkopsdatum = null, int lopnummer = 42) =>
-        Arende.Anmal(Kund, Goteborg, lopnummer, " X2D 100C ", "XX-000123", "Slutaren fastnar.", garanti, inkopsdatum, Nu, Idag);
+        Arende.Anmal(Kund, lopnummer, " X2D 100C ", "XX-000123", "Slutaren fastnar.", garanti, inkopsdatum, Nu, Idag);
 
     [Fact]
-    public void Nytt_arende_ar_anmalt_och_ligger_i_Goteborg()
+    public void Nytt_arende_ar_anmalt_utan_verkstad()
     {
         var a = Anmal();
 
         Assert.Equal(ArendeStatus.Anmald, a.Status);
-        Assert.Equal(Goteborg, a.VerkstadId);
+        Assert.Null(a.VerkstadId); // koordinatorn väljer verkstad (svaret 2026-12-11)
+        Assert.Null(a.AdressAttSkickaTill);
         Assert.Equal(Kund, a.KundId);
         Assert.Equal("X2D 100C", a.Modell); // mellanslag runt texten tas bort
     }

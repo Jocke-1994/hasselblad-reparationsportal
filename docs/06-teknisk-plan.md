@@ -30,7 +30,7 @@ erDiagram
         guid Id PK
         string Arendenummer "t.ex. R-2026-0042"
         guid KundId FK
-        guid VerkstadId FK "Göteborg från start (A-11)"
+        guid VerkstadId FK "tom tills koordinatorn valt"
         string Modell
         string Serienummer
         string Felbeskrivning
@@ -66,7 +66,7 @@ erDiagram
 
 - Ett ärende har en kamera (A-5), så kameran är fält på ärendet och ingen egen tabell.
 - Tekniker i Göteborg och hos partner är samma roll med olika verkstad (A-8). Därför räcker en `VerkstadId` på användaren för att avgöra vad teknikern får se.
-- Ett nytt ärende får `VerkstadId` = Göteborg direkt (A-11), eftersom alla paket kommer dit. Då ser teknikerna i Göteborg ärendet och kan markera det mottaget utan någon specialregel, och en partner ser bara det som koordinatorn har flyttat dit.
+- Ett nytt ärende har ingen `VerkstadId`. Koordinatorn väljer verkstad innan kunden skickar kameran (svaret 2026-12-11 i 02, ersätter A-11). Ett ärende utan verkstad syns bara för koordinatorn, och det går inte att markera mottaget eftersom kunden inte har fått någon adress.
 - Historiken är en egen tabell, så att kunden ser varje steg (US-1.3) och mätvärdena kan räknas fram ur den.
 
 ## Arkitektur
@@ -128,7 +128,7 @@ flowchart LR
 | Anmäla reparation | ✅ | ❌ | ❌ |
 | Se ett ärende | ✅ egna | ✅ verkstadens | ✅ alla |
 | Lista ärenden | ✅ egna | ✅ verkstadens | ✅ alla, med filter |
-| Markera mottagen | ❌ | ✅ verkstadens, status *Anmäld* (i praktiken Göteborg, A-11) | ✅ (reserv, A-1) |
+| Markera mottagen | ❌ | ✅ verkstadens, status *Anmäld* | ✅ (reserv, A-1), om ärendet har en verkstad |
 | Fördela till verkstad | ❌ | ❌ | ✅ |
 | Skriva ut följesedel | ✅ egna, status *Anmäld* | ❌ | ❌ |
 | Ändra status | ❌ | ✅ verkstadens, bara tillåtna steg | ❌ (Won't i v1) |
@@ -156,9 +156,9 @@ Två mätvärden som visar om portalen hjälper kunden, som i vecka 2. Båda kan
 
 | # | Mätvärde | Hur det mäts | Mål | Varför |
 |---|---|---|---|---|
-| M-1 | **Tid från mottagen kamera till skickad offert** (median i dagar) | Tid mellan *Mottagen* och *Offert skickad* i statushistoriken | Utgångsläget saknas (följdfråga 7 i 02). Mål: kortare än i dag, och synligt för koordinatorn. | Kunden står utan sitt arbetsverktyg. Det är den väntan kunden frågar om. |
+| M-1 | **Tid från mottagen kamera till skickad offert** (median i dagar) | Tid mellan *Mottagen* och *Offert skickad* i statushistoriken | I dag cirka 10 arbetsdagar från att paketet kommit. Mål: 3 arbetsdagar (svaret 2026-12-11 i 02). | Kunden står utan sitt arbetsverktyg. Det är den väntan kunden frågar om. |
 | M-2 | **Andel offerter som besvaras inom 48 timmar** | `Besvarad − Skickad` på offerterna | Minst 80 % | Visar att kunden faktiskt hittar och kan svara på offerten i portalen i stället för att mejla. |
 
-Problemet i caset är mejlen "finns det något nytt?". De går inte att mäta i portalen, eftersom de kommer till supportens mejl. Antalet statusmejl per vecka före och efter är det bästa beviset, men det kräver en siffra från kunden (följdfråga 6 i 02). M-1 och M-2 går att mäta från dag ett.
+Problemet i caset är mejlen "finns det något nytt?". De går inte att mäta i portalen, eftersom de kommer till supportens mejl. Antalet statusmejl per vecka före och efter är det bästa beviset. I dag är det cirka 40 i veckan, de flesta "var är min kamera?" (svaret 2026-12-11 i 02), så det är siffran att jämföra med efter införandet. M-1 och M-2 går att mäta från dag ett.
 
 I Del B mäts båda med testdata, och resultatet redovisas i README (krav för VG).

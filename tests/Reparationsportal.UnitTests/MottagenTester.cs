@@ -9,9 +9,14 @@ public class MottagenTester
     private static readonly Guid Tekniker = Guid.NewGuid();
     private static readonly DateTimeOffset Nu = new(2026, 12, 11, 9, 0, 0, TimeSpan.Zero);
 
-    private static Arende NyttArende() =>
-        Arende.Anmal(Guid.NewGuid(), Guid.NewGuid(), 43, "X1D II 50C", "XX-000311", "Startar inte.", false, null,
+    private static Arende NyttArende(bool medVerkstad = true)
+    {
+        var a = Arende.Anmal(Guid.NewGuid(), 43, "X1D II 50C", "XX-000311", "Startar inte.", false, null,
             Nu.AddDays(-3), new DateOnly(2026, 12, 8));
+        // Att välja verkstad hör till US-2.2, som inte är byggd än. Tills dess sätts verkstaden direkt.
+        if (medVerkstad) typeof(Arende).GetProperty(nameof(Arende.VerkstadId))!.SetValue(a, (Guid?)Guid.NewGuid());
+        return a;
+    }
 
     [Fact]
     public void Anmalt_arende_blir_mottaget_och_hamnar_i_historiken()
@@ -35,6 +40,17 @@ public class MottagenTester
 
         Assert.Throws<StatusFel>(() => a.MarkeraMottagen(Tekniker, Nu.AddMinutes(1)));
         Assert.Equal(2, a.Historik.Count); // ingen ny rad
+    }
+
+    [Fact]
+    public void Arende_utan_verkstad_kan_inte_tas_emot()
+    {
+        var a = NyttArende(medVerkstad: false);
+
+        var fel = Assert.Throws<StatusFel>(() => a.MarkeraMottagen(Tekniker, Nu));
+        Assert.Contains("ingen verkstad", fel.Message);
+        Assert.Equal(ArendeStatus.Anmald, a.Status);
+        Assert.Single(a.Historik);
     }
 
     [Theory]

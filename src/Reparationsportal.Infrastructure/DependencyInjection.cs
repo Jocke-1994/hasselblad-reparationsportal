@@ -22,7 +22,13 @@ public static class DependencyInjection
         services
             .AddIdentityCore<Anvandare>(o =>
             {
+                // Bara längden krävs (12 tecken, som i 06). Krav på siffror och tecken ger
+                // sämre lösenord, inte bättre, och sådana fel blir svåra att förklara i formuläret.
                 o.Password.RequiredLength = 12;
+                o.Password.RequireDigit = false;
+                o.Password.RequireLowercase = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireNonAlphanumeric = false;
                 o.User.RequireUniqueEmail = true;
             })
             .AddRoles<IdentityRole<Guid>>()

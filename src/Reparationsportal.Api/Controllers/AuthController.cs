@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Reparationsportal.Api.Dtos;
 using Reparationsportal.Application.Auth;
+using Reparationsportal.Domain;
 
 namespace Reparationsportal.Api.Controllers;
 
@@ -21,6 +22,28 @@ public class AuthController(AuthTjanst auth) : ControllerBase
             return Problem(title: "Fel e-post eller lösenord.", statusCode: StatusCodes.Status401Unauthorized);
         }
         return new InloggningDto(inloggning.Token, inloggning.GiltigTill, inloggning.Namn, inloggning.Roll);
+    }
+
+    /// <summary>US-4.2: skapar ett kundkonto och loggar in direkt (201).</summary>
+    [HttpPost("registrera")]
+    [AllowAnonymous]
+    public async Task<ActionResult<InloggningDto>> Registrera(SkapaKontoDto dto)
+    {
+        try
+        {
+            var inloggning = await auth.SkapaKundkontoAsync(dto.Namn, dto.Epost, dto.Losenord);
+            return StatusCode(StatusCodes.Status201Created,
+                new InloggningDto(inloggning.Token, inloggning.GiltigTill, inloggning.Namn, inloggning.Roll));
+        }
+        catch (RegelFel fel)
+        {
+            ModelState.AddModelError(fel.Falt, fel.Message);
+            return ValidationProblem(ModelState);
+        }
+        catch (StatusFel fel)
+        {
+            return Problem(title: fel.Message, statusCode: StatusCodes.Status409Conflict);
+        }
     }
 
     /// <summary>Vem är inloggad? Frontend använder den för att kontrollera att token fortfarande gäller.</summary>

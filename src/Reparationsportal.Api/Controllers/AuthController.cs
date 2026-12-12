@@ -15,7 +15,19 @@ public class AuthController(AuthTjanst auth) : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<InloggningDto>> LoggaIn(LoggaInDto dto)
     {
-        var inloggning = await auth.LoggaInAsync(dto.Epost, dto.Losenord);
+        Inloggning? inloggning;
+        try
+        {
+            inloggning = await auth.LoggaInAsync(dto.Epost, dto.Losenord);
+        }
+        catch (ForMangaForsok fel)
+        {
+            // MB-5: samma svar för konton som finns och e-poster som inte finns.
+            var minuter = (int)Math.Ceiling(fel.Vanta.TotalMinutes);
+            Response.Headers.RetryAfter = ((int)Math.Ceiling(fel.Vanta.TotalSeconds)).ToString();
+            return Problem(title: $"För många misslyckade försök. Vänta {minuter} min och försök igen.",
+                statusCode: StatusCodes.Status429TooManyRequests);
+        }
         if (inloggning is null)
         {
             // Samma svar för okänd e-post och fel lösenord.

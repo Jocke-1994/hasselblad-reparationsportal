@@ -100,13 +100,18 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         return rader.Select(TillDto);
     }
 
-    /// <summary>US-2.3: söker på ärendenumret från lappen i paketet, bland de ärenden användaren får se.</summary>
+    /// <summary>
+    /// US-3.1: verkstadens pågående ärenden, äldst först. Med <paramref name="nummer"/> blir det i stället
+    /// sökningen på ärendenumret från lappen i paketet (US-2.3). Båda visar bara det användaren får se (MB-2).
+    /// </summary>
     [HttpGet("~/api/verkstad/arenden")]
     [Authorize(Roles = $"{Roller.Tekniker},{Roller.Koordinator}")]
-    public async Task<ActionResult<IEnumerable<VerkstadRadDto>>> Sok([FromQuery] string nummer)
+    public async Task<ActionResult<IEnumerable<VerkstadRadDto>>> Verkstadens([FromQuery] string? nummer)
     {
         if (Synlighet() is not { } synlighet) return Forbid();
-        var rader = await arenden.SokAsync(nummer, synlighet);
+        var rader = string.IsNullOrWhiteSpace(nummer)
+            ? await arenden.PagaendeAsync(synlighet)
+            : await arenden.SokAsync(nummer, synlighet);
         return Ok(rader.Select(TillDto));
     }
 

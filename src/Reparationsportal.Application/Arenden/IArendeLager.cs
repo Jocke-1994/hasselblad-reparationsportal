@@ -8,6 +8,9 @@ public interface IArendeLager
     /// <summary>Alla verkstäder, Göteborg först och sedan partnerna i bokstavsordning.</summary>
     Task<IReadOnlyList<Verkstad>> HamtaVerkstaderAsync();
 
+    /// <summary>US-3.1: ärendena användaren får se som inte är avslutade, äldst först.</summary>
+    Task<IReadOnlyList<VerkstadRad>> HamtaPagaendeAsync(Synlighet synlighet);
+
     /// <summary>US-2.1: anmälda ärenden utan verkstad, äldst först. Bara för koordinatorn.</summary>
     Task<IReadOnlyList<VerkstadRad>> HamtaInkorgAsync();
 

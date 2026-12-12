@@ -40,7 +40,7 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
 
         return Ok(new KundArendeDto(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
             a.Garanti, a.Inkopsdatum, a.Status.ToString(), a.Skapad, a.Felorsak, a.SkickaTill,
-            a.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid))));
+            a.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)), TillDto(a.Offert)));
     }
 
     /// <summary>US-2.3: kameran har kommit fram. Teknikern på verkstaden, eller koordinatorn som reserv (A-1).</summary>
@@ -79,6 +79,30 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         try
         {
             var p = await arenden.UppdateraStatusAsync(id, Enum.Parse<ArendeStatus>(dto.Status!), dto.Kommentar, AnvandarId(), synlighet);
+            // En annan verkstads ärende ger 404 och ändras inte (MB-2).
+            return p is null ? ArendetFinnsInte() : TillDto(p);
+        }
+        catch (RegelFel fel)
+        {
+            ModelState.AddModelError(fel.Falt, fel.Message);
+            return ValidationProblem(ModelState);
+        }
+        catch (StatusFel fel)
+        {
+            return Problem(title: fel.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+    }
+
+    /// <summary>US-3.3: teknikern på verkstaden skickar felorsak och offert. Ärendet får status Offert skickad.</summary>
+    [HttpPost("{id:guid}/offert")]
+    [Authorize(Roles = Roller.Tekniker)]
+    public async Task<ActionResult<PersonalArendeDto>> SkickaOffert(Guid id, NyOffertDto dto)
+    {
+        if (Synlighet() is not { } synlighet) return Forbid();
+        try
+        {
+            var p = await arenden.SkickaOffertAsync(id,
+                new NyOffert(dto.Felorsak, dto.Atgard, dto.BeloppKr, dto.BeraknadeDagar, dto.Garanti), AnvandarId(), synlighet);
             // En annan verkstads ärende ger 404 och ändras inte (MB-2).
             return p is null ? ArendetFinnsInte() : TillDto(p);
         }
@@ -195,5 +219,8 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         new(p.Id, p.Arendenummer, p.Modell, p.Serienummer, p.Felbeskrivning, p.Garanti, p.Inkopsdatum,
             p.Status.ToString(), p.Skapad, p.Felorsak, p.KundNamn, p.Verkstad,
             p.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)),
-            p.NastaSteg.Select(s => s.ToString()));
+            p.NastaSteg.Select(s => s.ToString()), TillDto(p.Offert));
+
+    private static OffertDto? TillDto(OffertVy? o) =>
+        o is null ? null : new(o.Atgard, o.BeloppKr, o.BeraknadeDagar, o.Garanti, o.Skickad, o.Svar.ToString(), o.Besvarad);
 }

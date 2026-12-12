@@ -31,6 +31,17 @@ export function minaArenden() {
 
 export type Handelse = { status: Status; kommentar: string; tid: string }
 
+/** US-3.3: teknikerns offert. Kunden svarar på den i US-1.4. */
+export type Offert = {
+  atgard: string
+  beloppKr: number
+  beraknadeDagar: number
+  garanti: boolean
+  skickad: string
+  svar: 'Obesvarad' | 'Godkand' | 'Nekad'
+  besvarad: string | null
+}
+
 export type KundArende = {
   id: string
   arendenummer: string
@@ -46,6 +57,7 @@ export type KundArende = {
   skickaTill: string | null
   /** Nyaste först. */
   historik: Handelse[]
+  offert: Offert | null
 }
 
 /** US-1.3: ett av kundens ärenden. Ger ApiFel 404 om det inte finns eller är någon annans. */

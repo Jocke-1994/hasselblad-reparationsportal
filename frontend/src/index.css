@@ -295,6 +295,34 @@ h2 {
   margin-top: 0;
 }
 
+.tva {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.offert {
+  margin-top: 12px;
+}
+
+.offert h2,
+.atgard h2 {
+  margin-top: 0;
+}
+
+.belopp {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+@media (max-width: 600px) {
+  .tva {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
 .klart {
   color: #1b6e2e;
 }

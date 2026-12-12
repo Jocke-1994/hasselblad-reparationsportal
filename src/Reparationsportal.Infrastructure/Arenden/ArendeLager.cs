@@ -80,6 +80,7 @@ public class ArendeLager(AppDbContext db) : IArendeLager
             .AsNoTracking()
             .Include(a => a.Historik)
             .Include(a => a.Verkstad)
+            .Include(a => a.Offert)
             .Where(a => a.Id == arendeId)
             .Join(db.Users, a => a.KundId, u => u.Id, (a, u) => new { Arende = a, u.Namn })
             .SingleOrDefaultAsync();
@@ -87,7 +88,7 @@ public class ArendeLager(AppDbContext db) : IArendeLager
     }
 
     public async Task<Arende?> HamtaForAndringAsync(Guid arendeId, Synlighet synlighet) =>
-        await Synliga(synlighet).Include(a => a.Historik).SingleOrDefaultAsync(a => a.Id == arendeId);
+        await Synliga(synlighet).Include(a => a.Historik).Include(a => a.Offert).SingleOrDefaultAsync(a => a.Id == arendeId);
 
     public Task SparaAsync() => db.SaveChangesAsync();
 
@@ -106,6 +107,7 @@ public class ArendeLager(AppDbContext db) : IArendeLager
             .AsNoTracking()
             .Include(a => a.Historik)
             .Include(a => a.Verkstad)
+            .Include(a => a.Offert)
             .SingleOrDefaultAsync(a => a.Id == arendeId && a.KundId == kundId);
 
     private static bool ArUnikKrock(DbUpdateException e) =>

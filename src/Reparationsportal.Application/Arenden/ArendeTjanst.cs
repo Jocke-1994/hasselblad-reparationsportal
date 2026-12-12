@@ -17,7 +17,13 @@ public record Handelse(ArendeStatus Status, string Kommentar, DateTimeOffset Tid
 public record KundArende(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, ArendeStatus Status, DateTimeOffset Skapad,
-    string? Felorsak, string? SkickaTill, IReadOnlyList<Handelse> Historik);
+    string? Felorsak, string? SkickaTill, IReadOnlyList<Handelse> Historik, OffertVy? Offert);
+
+/// <summary>Offerten som kund och personal ser den (06: felorsak och offert syns för alla tre rollerna).</summary>
+public record OffertVy(string Atgard, int BeloppKr, int BeraknadeDagar, bool Garanti, DateTimeOffset Skickad,
+    OffertSvar Svar, DateTimeOffset? Besvarad);
+
+public record NyOffert(string? Felorsak, string? Atgard, int? BeloppKr, int? BeraknadeDagar, bool Garanti);
 
 /// <summary>
 /// Vilka ärenden personalen får se: en tekniker bara sin verkstads (A-8, MB-2), koordinatorn alla.
@@ -39,7 +45,7 @@ public record PersonalArende(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, ArendeStatus Status, DateTimeOffset Skapad,
     string? Felorsak, string KundNamn, string? Verkstad, IReadOnlyList<Handelse> Historik,
-    IReadOnlyList<ArendeStatus> NastaSteg);
+    IReadOnlyList<ArendeStatus> NastaSteg, OffertVy? Offert);
 
 public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
 {
@@ -108,7 +114,7 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
         if (hittat is not var (a, kundNamn)) return null;
 
         return new PersonalArende(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
-            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, kundNamn, a.Verkstad?.Namn, NyastForst(a), a.NastaSteg);
+            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, kundNamn, a.Verkstad?.Namn, NyastForst(a), a.NastaSteg, TillVy(a.Offert));
     }
 
     /// <summary>US-2.3: kameran har kommit fram. Null om ärendet inte finns för den här användaren.</summary>
@@ -137,6 +143,22 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
         return await PersonalensAsync(arendeId, synlighet);
     }
 
+    /// <summary>US-3.3: teknikern skickar felorsak och offert. Null om ärendet inte finns på verkstaden (MB-2).</summary>
+    /// <exception cref="StatusFel">Om offerten redan finns eller ärendet inte är i Felsökning.</exception>
+    /// <exception cref="RegelFel">Om ett fält saknas eller är fel.</exception>
+    public async Task<PersonalArende?> SkickaOffertAsync(Guid arendeId, NyOffert ny, Guid av, Synlighet synlighet)
+    {
+        var a = await lager.HamtaForAndringAsync(arendeId, synlighet);
+        if (a is null) return null;
+
+        a.SkickaOffert(ny.Felorsak, ny.Atgard, ny.BeloppKr, ny.BeraknadeDagar, ny.Garanti, av, tid.GetUtcNow());
+        await lager.SparaAsync();
+        return await PersonalensAsync(arendeId, synlighet);
+    }
+
+    private static OffertVy? TillVy(Offert? o) =>
+        o is null ? null : new OffertVy(o.Atgard, o.BeloppKr, o.BeraknadeDagar, o.Garanti, o.Skickad, o.Svar, o.Besvarad);
+
     private static List<Handelse> NyastForst(Arende a) =>
         a.Historik.OrderByDescending(h => h.Tid).Select(h => new Handelse(h.Status, h.Kommentar, h.Tid)).ToList();
 
@@ -147,6 +169,6 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
         if (a is null) return null;
 
         return new KundArende(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
-            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, a.AdressAttSkickaTill, NyastForst(a));
+            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, a.AdressAttSkickaTill, NyastForst(a), TillVy(a.Offert));
     }
 }

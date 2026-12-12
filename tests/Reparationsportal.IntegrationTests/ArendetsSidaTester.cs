@@ -130,4 +130,4 @@ public record HandelseSvar(string Status, string Kommentar, DateTimeOffset Tid);
 public record ArendeSvar(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, string Status, DateTimeOffset Skapad,
-    string? Felorsak, string? SkickaTill, List<HandelseSvar> Historik);
+    string? Felorsak, string? SkickaTill, List<HandelseSvar> Historik, OffertSvarDto? Offert);

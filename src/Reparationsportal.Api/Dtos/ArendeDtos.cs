@@ -36,6 +36,23 @@ public class NyStatusDto
     public string? Kommentar { get; init; }
 }
 
+/// <summary>US-3.3: teknikerns offert. Reglerna för belopp och tid ligger i domänen, här bara längder.</summary>
+public class NyOffertDto
+{
+    [MaxLength(2000, ErrorMessage = "Högst 2000 tecken.")]
+    public string? Felorsak { get; init; }
+
+    [MaxLength(2000, ErrorMessage = "Högst 2000 tecken.")]
+    public string? Atgard { get; init; }
+
+    public int? BeloppKr { get; init; }
+    public int? BeraknadeDagar { get; init; }
+    public bool Garanti { get; init; }
+}
+
+public record OffertDto(string Atgard, int BeloppKr, int BeraknadeDagar, bool Garanti, DateTimeOffset Skickad,
+    string Svar, DateTimeOffset? Besvarad);
+
 public record VerkstadDto(Guid Id, string Namn, bool ArPartner);
 
 public record ArendeRadDto(Guid Id, string Arendenummer, string Modell, string Serienummer, string Status, DateTimeOffset Skapad);
@@ -45,7 +62,7 @@ public record HandelseDto(string Status, string Kommentar, DateTimeOffset Tid);
 public record KundArendeDto(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, string Status, DateTimeOffset Skapad,
-    string? Felorsak, string? SkickaTill, IEnumerable<HandelseDto> Historik);
+    string? Felorsak, string? SkickaTill, IEnumerable<HandelseDto> Historik, OffertDto? Offert);
 
 public record VerkstadRadDto(Guid Id, string Arendenummer, string Modell, string Serienummer, string Status, DateTimeOffset Skapad, string Kund);
 
@@ -53,6 +70,6 @@ public record PersonalArendeDto(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, string Status, DateTimeOffset Skapad,
     string? Felorsak, string Kund, string? Verkstad, IEnumerable<HandelseDto> Historik,
-    IEnumerable<string> NastaSteg);
+    IEnumerable<string> NastaSteg, OffertDto? Offert);
 
 public record AnmaltArendeDto(Guid Id, string Arendenummer, string Status);

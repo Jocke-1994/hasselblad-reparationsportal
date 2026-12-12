@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Verkstad> Verkstader => Set<Verkstad>();
     public DbSet<Arende> Arenden => Set<Arende>();
     public DbSet<Statushandelse> Statushandelser => Set<Statushandelse>();
+    public DbSet<Offert> Offerter => Set<Offert>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -68,5 +69,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.Property(h => h.Tid).HasConversion(tidSomTal);
             e.HasOne<Anvandare>().WithMany().HasForeignKey(h => h.AndradAv).OnDelete(DeleteBehavior.Restrict);
         });
+
+        modelBuilder.Entity<Offert>(e =>
+        {
+            e.ToTable("Offerter");
+            e.Property(o => o.Id).ValueGeneratedNever(); // skapas i domänen, som historiken
+            e.Property(o => o.Atgard).HasMaxLength(2000).IsRequired();
+            e.Property(o => o.Svar).HasConversion<string>().HasMaxLength(20);
+            e.Property(o => o.Skickad).HasConversion(tidSomTal);
+            e.Property(o => o.Besvarad).HasConversion(tidSomTal);
+        });
+
+        // Högst en offert per ärende: det unika indexet på ArendeId stoppar en andra även om två sparar samtidigt.
+        modelBuilder.Entity<Arende>()
+            .HasOne(a => a.Offert).WithOne().HasForeignKey<Offert>(o => o.ArendeId).OnDelete(DeleteBehavior.Cascade);
     }
 }

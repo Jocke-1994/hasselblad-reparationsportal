@@ -27,6 +27,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-12 | Del B: US-3.3 | Skrev offerten (regler i domänen, tabell med en offert per ärende, API, formulär för teknikern, visning för kund och personal och tester) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-12 | Del B: US-1.4 | Skrev kundens svar på offerten (regel i domänen, API bara för kunden, knappar med bekräftelse, tester för MB-3 och MB-4) och förklarade valen i PR:en. | Gick igenom valen och mergade. |
 | 2026-12-12 | Del B: US-4.2 | Skrev kontoskapandet (rollen Kund sätts alltid i tjänsten, 409 för upptagen e-post, lösenord minst 12 tecken), sidan Skapa konto och testerna. Förklarade valen i PR:en. | Gick igenom valen och mergade. |
+| 2026-12-12 | Del B: MB-5 | Skrev spärren efter fem misslyckade inloggningar inom 15 minuter (per e-post, i minnet, 429 med Retry-After) och testerna. Förklarade valen i PR:en. | Gick igenom valen och mergade. |
 
 ## Vad jag tar med mig
 

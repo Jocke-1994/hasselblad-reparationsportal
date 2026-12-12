@@ -6,19 +6,35 @@ namespace Reparationsportal.Application.Auth;
 
 public record Inloggning(string Token, DateTimeOffset GiltigTill, string Namn, string Roll);
 
-public class AuthTjanst(UserManager<Anvandare> anvandare, ITokenUtfardare tokens)
+/// <summary>MB-5: för många misslyckade inloggningar. Kastas innan lösenordet kontrolleras.</summary>
+public class ForMangaForsok(TimeSpan vanta) : Exception("För många försök.")
+{
+    public TimeSpan Vanta { get; } = vanta;
+}
+
+public class AuthTjanst(UserManager<Anvandare> anvandare, ITokenUtfardare tokens, Inloggningsgrans grans)
 {
     /// <summary>
     /// Loggar in med e-post och lösenord. Ger null både när e-posten saknas och när
     /// lösenordet är fel, så att ingen kan ta reda på vilka konton som finns (US-4.1).
     /// </summary>
+    /// <exception cref="ForMangaForsok">Efter fem misslyckade försök inom 15 minuter (MB-5).</exception>
     public async Task<Inloggning?> LoggaInAsync(string epost, string losenord)
     {
+        // Spärren kollas först, så att inte ens rätt lösenord släpps in under spärren.
+        if (grans.Sparrad(epost) is { } vanta)
+        {
+            throw new ForMangaForsok(vanta);
+        }
+
         var anv = await anvandare.FindByEmailAsync(epost);
         if (anv is null || !await anvandare.CheckPasswordAsync(anv, losenord))
         {
+            grans.Misslyckad(epost);
             return null;
         }
+
+        grans.Lyckad(epost);
 
         var roll = (await anvandare.GetRolesAsync(anv)).Single();
         return LoggaIn(anv, roll);

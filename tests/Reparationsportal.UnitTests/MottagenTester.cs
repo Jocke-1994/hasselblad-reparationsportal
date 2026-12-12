@@ -13,8 +13,7 @@ public class MottagenTester
     {
         var a = Arende.Anmal(Guid.NewGuid(), 43, "X1D II 50C", "XX-000311", "Startar inte.", false, null,
             Nu.AddDays(-3), new DateOnly(2026, 12, 8));
-        // Att välja verkstad hör till US-2.2, som inte är byggd än. Tills dess sätts verkstaden direkt.
-        if (medVerkstad) typeof(Arende).GetProperty(nameof(Arende.VerkstadId))!.SetValue(a, (Guid?)Guid.NewGuid());
+        if (medVerkstad) a.ValjVerkstad(Guid.NewGuid());
         return a;
     }
 

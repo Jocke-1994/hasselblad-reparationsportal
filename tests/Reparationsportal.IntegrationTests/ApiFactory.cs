@@ -52,17 +52,12 @@ public class ApiFactory : WebApplicationFactory<Program>
         return klient;
     }
 
-    /// <summary>
-    /// Lägger ärendet på en verkstad, som koordinatorn gör i US-2.2. Den storyn är inte byggd än,
-    /// så testerna skriver direkt i databasen tills den finns.
-    /// </summary>
+    /// <summary>Koordinatorn (Jo) lägger ärendet på en verkstad genom API:t, som i US-2.2.</summary>
     public async Task ValjVerkstadAsync(Guid arendeId, Guid verkstadId)
     {
-        using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var arende = await db.Arenden.SingleAsync(a => a.Id == arendeId);
-        db.Entry(arende).Property(a => a.VerkstadId).CurrentValue = verkstadId;
-        await db.SaveChangesAsync();
+        var jo = await InloggadKlientAsync("jo@exempel.se");
+        var svar = await jo.PutAsJsonAsync($"/api/arenden/{arendeId}/verkstad", new { verkstadId });
+        svar.EnsureSuccessStatusCode();
     }
 }
 

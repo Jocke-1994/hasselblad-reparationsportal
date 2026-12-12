@@ -22,6 +22,21 @@ export type PersonalArende = {
   historik: Handelse[]
 }
 
+export type Verkstad = { id: string; namn: string; arPartner: boolean }
+
+/** US-2.2: verkstäderna koordinatorn kan välja mellan, Göteborg först. */
+export function verkstader() {
+  return hamta<Verkstad[]>('/api/verkstader')
+}
+
+/** US-2.2: väljer eller byter verkstad. Ger ApiFel 409 om kameran redan är mottagen, 400 om verkstaden saknas. */
+export function valjVerkstad(id: string, verkstadId: string) {
+  return hamta<PersonalArende>(`/api/arenden/${encodeURIComponent(id)}/verkstad`, {
+    method: 'PUT',
+    body: JSON.stringify({ verkstadId }),
+  })
+}
+
 /** US-2.1: koordinatorns inkorg, anmälda ärenden som väntar på verkstad, äldst först. */
 export function inkorg() {
   return hamta<VerkstadRad[]>('/api/arenden/inkorg')

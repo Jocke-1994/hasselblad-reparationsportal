@@ -47,6 +47,9 @@ public class ArendeLager(AppDbContext db) : IArendeLager
     public Task<IReadOnlyList<VerkstadRad>> SokPaNummerAsync(int ar, int lopnummer, Synlighet synlighet) =>
         MedKundnamnAsync(Synliga(synlighet).Where(a => a.Ar == ar && a.Lopnummer == lopnummer));
 
+    public async Task<IReadOnlyList<Verkstad>> HamtaVerkstaderAsync() =>
+        await db.Verkstader.AsNoTracking().OrderBy(v => v.ArPartner).ThenBy(v => v.Namn).ToListAsync();
+
     public Task<IReadOnlyList<VerkstadRad>> HamtaInkorgAsync() =>
         // Ett ärende utan verkstad har alltid status Anmäld (det går inte att ta emot), men båda villkoren
         // står med så att frågan säger vad inkorgen är: nya ärenden som väntar på att koordinatorn väljer.

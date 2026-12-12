@@ -51,7 +51,8 @@ label {
   font-size: 14px;
 }
 
-input {
+input,
+select {
   width: 100%;
   box-sizing: border-box;
   padding: 8px;
@@ -276,6 +277,14 @@ h2 {
 
 .atgard p {
   margin-top: 0;
+}
+
+.atgard label {
+  margin-top: 0;
+}
+
+.klart {
+  color: #1b6e2e;
 }
 
 @media (max-width: 600px) {

@@ -19,6 +19,15 @@ public class NyAnmalanDto
     public DateOnly? Inkopsdatum { get; init; }
 }
 
+/// <summary>US-2.2: verkstaden koordinatorn väljer. Nullbar, så att ett tomt val ger 400 i stället för ett tomt id.</summary>
+public class ValjVerkstadDto
+{
+    [Required(ErrorMessage = "Välj en verkstad.")]
+    public Guid? VerkstadId { get; init; }
+}
+
+public record VerkstadDto(Guid Id, string Namn, bool ArPartner);
+
 public record ArendeRadDto(Guid Id, string Arendenummer, string Modell, string Serienummer, string Status, DateTimeOffset Skapad);
 
 public record HandelseDto(string Status, string Kommentar, DateTimeOffset Tid);

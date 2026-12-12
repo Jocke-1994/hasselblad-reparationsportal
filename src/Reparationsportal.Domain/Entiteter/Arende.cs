@@ -111,6 +111,21 @@ public class Arende
         BytStatus(ArendeStatus.Mottagen, "Kameran har kommit fram.", av, nu);
     }
 
+    /// <summary>
+    /// US-2.2, UC-2 steg 3: koordinatorn väljer verkstaden som ska laga kameran. Går att byta så länge kameran
+    /// inte har kommit fram, men inte efter, eftersom paketen inte skickas vidare (svaret 2026-12-11).
+    /// Statusen ändras inte: ärendet är Anmält tills kameran är mottagen.
+    /// </summary>
+    /// <exception cref="StatusFel">Om ärendet inte längre har status Anmäld.</exception>
+    public void ValjVerkstad(Guid verkstadId)
+    {
+        if (Status != ArendeStatus.Anmald)
+        {
+            throw new StatusFel("Kameran är redan mottagen. Verkstaden går inte att byta.");
+        }
+        VerkstadId = verkstadId;
+    }
+
     /// <summary>Byter status och sparar ändringen i historiken. Alla statusbyten går hit, så att historiken alltid stämmer.</summary>
     private void BytStatus(ArendeStatus ny, string kommentar, Guid av, DateTimeOffset nu)
     {

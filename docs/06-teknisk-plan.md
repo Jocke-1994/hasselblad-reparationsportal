@@ -111,7 +111,7 @@ flowchart LR
 | POST | `/api/arenden/{id}/mottagen` | Tekniker (verkstadens), Koordinator | US-2.3, MB-2 | 403, 404, 409 |
 | PUT | `/api/arenden/{id}/verkstad` | Koordinator | US-2.2 | 400, 403, 404, 409 |
 | GET | `/api/verkstader` | Koordinator | US-2.2 | 401, 403 |
-| GET | `/api/verkstad/arenden?nummer=` | Tekniker | US-3.1, US-2.3, MB-2 | 401, 403 |
+| GET | `/api/verkstad/arenden?nummer=` | Tekniker (verkstadens), Koordinator (alla, reserv enligt A-1) | US-3.1, US-2.3, MB-2 | 401, 403 |
 | GET | `/api/arenden/{id}/foljesedel` | Kund (egna) | US-1.9, MB-1 | 401, 404, 409 |
 | POST | `/api/arenden/{id}/status` | Tekniker (verkstadens) | US-3.2, MB-2, MB-3 | 400, 403, 404, 409 |
 | POST | `/api/arenden/{id}/offert` | Tekniker (verkstadens) | US-3.3, MB-2 | 400, 403, 404, 409 |

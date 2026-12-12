@@ -19,6 +19,27 @@ public record KundArende(
     bool Garanti, DateOnly? Inkopsdatum, ArendeStatus Status, DateTimeOffset Skapad,
     string? Felorsak, string? SkickaTill, IReadOnlyList<Handelse> Historik);
 
+/// <summary>
+/// Vilka ärenden personalen får se: en tekniker bara sin verkstads (A-8, MB-2), koordinatorn alla.
+/// Skapas bara genom de två metoderna, så att "alla" aldrig blir resultatet av ett id som saknas.
+/// </summary>
+public sealed record Synlighet
+{
+    public Guid? BaraVerkstad { get; }
+    private Synlighet(Guid? verkstad) => BaraVerkstad = verkstad;
+    public static Synlighet AllaVerkstader { get; } = new((Guid?)null);
+    public static Synlighet Verkstad(Guid verkstadId) => new(verkstadId);
+}
+
+/// <summary>En rad i personalens listor. Har kundens namn, som kunden själv inte behöver.</summary>
+public record VerkstadRad(Guid Id, string Arendenummer, string Modell, string Serienummer, ArendeStatus Status, DateTimeOffset Skapad, string KundNamn);
+
+/// <summary>Ärendet som tekniker och koordinator ser det (06): med kund och verkstad, inte kundens e-post.</summary>
+public record PersonalArende(
+    Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
+    bool Garanti, DateOnly? Inkopsdatum, ArendeStatus Status, DateTimeOffset Skapad,
+    string? Felorsak, string KundNamn, string Verkstad, IReadOnlyList<Handelse> Historik);
+
 public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
 {
     private static readonly TimeZoneInfo Sverige = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
@@ -42,17 +63,44 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
     /// <summary>US-1.2: kundens egna ärenden, nyaste först.</summary>
     public Task<IReadOnlyList<ArendeRad>> MinaAsync(Guid kundId) => lager.HamtaForKundAsync(kundId);
 
+    /// <summary>US-2.3: söker på ärendenumret från lappen i paketet. Ett nummer som inte går att tolka ger en tom lista.</summary>
+    public async Task<IReadOnlyList<VerkstadRad>> SokAsync(string nummer, Synlighet synlighet) =>
+        Arende.TolkaNummer(nummer, out var ar, out var lopnummer)
+            ? await lager.SokPaNummerAsync(ar, lopnummer, synlighet)
+            : [];
+
+    /// <summary>Ett ärende för tekniker eller koordinator. Null om det inte finns eller ligger på en annan verkstad.</summary>
+    public async Task<PersonalArende?> PersonalensAsync(Guid arendeId, Synlighet synlighet)
+    {
+        var hittat = await lager.HamtaForPersonalAsync(arendeId, synlighet);
+        if (hittat is not var (a, kundNamn)) return null;
+
+        return new PersonalArende(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
+            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, kundNamn, a.Verkstad!.Namn, NyastForst(a));
+    }
+
+    /// <summary>US-2.3: kameran har kommit fram. Null om ärendet inte finns för den här användaren.</summary>
+    /// <exception cref="StatusFel">Om ärendet redan är mottaget.</exception>
+    public async Task<PersonalArende?> MarkeraMottagenAsync(Guid arendeId, Guid av, Synlighet synlighet)
+    {
+        var a = await lager.HamtaForAndringAsync(arendeId, synlighet);
+        if (a is null) return null;
+
+        a.MarkeraMottagen(av, tid.GetUtcNow());
+        await lager.SparaAsync();
+        return await PersonalensAsync(arendeId, synlighet);
+    }
+
+    private static List<Handelse> NyastForst(Arende a) =>
+        a.Historik.OrderByDescending(h => h.Tid).Select(h => new Handelse(h.Status, h.Kommentar, h.Tid)).ToList();
+
     /// <summary>US-1.3: ett av kundens ärenden med historiken, nyaste först. Null om ärendet inte finns eller är någon annans.</summary>
     public async Task<KundArende?> KundensAsync(Guid arendeId, Guid kundId)
     {
         var a = await lager.HamtaKundensAsync(arendeId, kundId);
         if (a is null) return null;
 
-        var historik = a.Historik
-            .OrderByDescending(h => h.Tid)
-            .Select(h => new Handelse(h.Status, h.Kommentar, h.Tid))
-            .ToList();
         return new KundArende(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
-            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, a.AdressAttSkickaTill, historik);
+            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, a.AdressAttSkickaTill, NyastForst(a));
     }
 }

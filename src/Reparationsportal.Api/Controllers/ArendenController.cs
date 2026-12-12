@@ -20,19 +20,55 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         return rader.Select(r => new ArendeRadDto(r.Id, r.Arendenummer, r.Modell, r.Serienummer, r.Status.ToString(), r.Skapad));
     }
 
-    /// <summary>US-1.3: ett av kundens ärenden med status, historik och felorsak.</summary>
-    /// <remarks>Tekniker och koordinator får sina egna vyer i US-3.1 och US-2.1.</remarks>
+    /// <summary>
+    /// Ett ärende. Kunden får sin vy (US-1.3), tekniker och koordinator personalens vy med kund och verkstad (US-2.3).
+    /// </summary>
     [HttpGet("{id:guid}")]
-    [Authorize(Roles = Roller.Kund)]
-    public async Task<ActionResult<KundArendeDto>> Hamta(Guid id)
+    [Authorize]
+    public async Task<IActionResult> Hamta(Guid id)
     {
+        if (!User.IsInRole(Roller.Kund))
+        {
+            if (Synlighet() is not { } synlighet) return Forbid();
+            var p = await arenden.PersonalensAsync(id, synlighet);
+            return p is null ? ArendetFinnsInte() : Ok(TillDto(p));
+        }
+
         var a = await arenden.KundensAsync(id, KundId());
         // 404 även när ärendet finns men är någon annans, så att ingen kan pröva sig fram till andras ärenden (MB-1).
-        if (a is null) return Problem(title: "Ärendet finns inte.", statusCode: StatusCodes.Status404NotFound);
+        if (a is null) return ArendetFinnsInte();
 
-        return new KundArendeDto(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
+        return Ok(new KundArendeDto(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
             a.Garanti, a.Inkopsdatum, a.Status.ToString(), a.Skapad, a.Felorsak, a.SkickaTill,
-            a.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)));
+            a.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid))));
+    }
+
+    /// <summary>US-2.3: kameran har kommit fram. Teknikern på verkstaden, eller koordinatorn som reserv (A-1).</summary>
+    [HttpPost("{id:guid}/mottagen")]
+    [Authorize(Roles = $"{Roller.Tekniker},{Roller.Koordinator}")]
+    public async Task<ActionResult<PersonalArendeDto>> MarkeraMottagen(Guid id)
+    {
+        if (Synlighet() is not { } synlighet) return Forbid();
+        try
+        {
+            var p = await arenden.MarkeraMottagenAsync(id, AnvandarId(), synlighet);
+            // En annan verkstads ärende ger 404 och ändras inte (MB-2).
+            return p is null ? ArendetFinnsInte() : TillDto(p);
+        }
+        catch (StatusFel fel)
+        {
+            return Problem(title: fel.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+    }
+
+    /// <summary>US-2.3: söker på ärendenumret från lappen i paketet, bland de ärenden användaren får se.</summary>
+    [HttpGet("~/api/verkstad/arenden")]
+    [Authorize(Roles = $"{Roller.Tekniker},{Roller.Koordinator}")]
+    public async Task<ActionResult<IEnumerable<VerkstadRadDto>>> Sok([FromQuery] string nummer)
+    {
+        if (Synlighet() is not { } synlighet) return Forbid();
+        var rader = await arenden.SokAsync(nummer, synlighet);
+        return Ok(rader.Select(r => new VerkstadRadDto(r.Id, r.Arendenummer, r.Modell, r.Serienummer, r.Status.ToString(), r.Skapad, r.KundNamn)));
     }
 
     /// <summary>US-1.1: kunden anmäler en kamera. Svarar med ärendenumret och adressen dit kameran ska.</summary>
@@ -56,6 +92,28 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         }
     }
 
-    /// <summary>Kunden tas ur token, aldrig ur formuläret eller adressen, så att ingen kan agera i någon annans namn.</summary>
-    private Guid KundId() => Guid.Parse(User.FindFirst("sub")!.Value);
+    /// <summary>Användaren tas ur token, aldrig ur formuläret eller adressen, så att ingen kan agera i någon annans namn.</summary>
+    private Guid AnvandarId() => Guid.Parse(User.FindFirst("sub")!.Value);
+
+    private Guid KundId() => AnvandarId();
+
+    /// <summary>
+    /// Koordinatorn ser alla verkstäder, en tekniker bara sin egen (verkstaden ligger i token, A-8).
+    /// Null för en tekniker utan verkstad, så att det blir 403 i stället för att visa allt.
+    /// </summary>
+    private Synlighet? Synlighet()
+    {
+        if (User.IsInRole(Roller.Koordinator)) return Application.Arenden.Synlighet.AllaVerkstader;
+        if (User.IsInRole(Roller.Tekniker) && Guid.TryParse(User.FindFirst("verkstad")?.Value, out var verkstad))
+            return Application.Arenden.Synlighet.Verkstad(verkstad);
+        return null;
+    }
+
+    private ObjectResult ArendetFinnsInte() =>
+        Problem(title: "Ärendet finns inte.", statusCode: StatusCodes.Status404NotFound);
+
+    private static PersonalArendeDto TillDto(PersonalArende p) =>
+        new(p.Id, p.Arendenummer, p.Modell, p.Serienummer, p.Felbeskrivning, p.Garanti, p.Inkopsdatum,
+            p.Status.ToString(), p.Skapad, p.Felorsak, p.KundNamn, p.Verkstad,
+            p.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)));
 }

@@ -20,6 +20,8 @@ body {
 
 .sidhuvud {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
@@ -227,4 +229,62 @@ a.rad:focus-visible {
 
 .historik li:first-child::before {
   background: #1d1d1f;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 24px 0 8px;
+}
+
+.sokrad label {
+  margin-top: 0;
+}
+
+.sokfalt {
+  display: flex;
+  gap: 8px;
+}
+
+.sokfalt .primar {
+  margin-top: 0;
+}
+
+.sokrad + .lista,
+.sokrad ~ p {
+  margin-top: 16px;
+}
+
+.fakta {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.fakta dt {
+  color: #6e6e73;
+}
+
+.fakta dd {
+  margin: 0;
+}
+
+.atgard {
+  margin-top: 12px;
+  border-color: #1d1d1f;
+}
+
+.atgard p {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .fakta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .fakta dd {
+    margin-bottom: 8px;
+  }
 }

@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Reparationsportal.Application.Arenden;
+using Reparationsportal.Domain;
 using Reparationsportal.Domain.Entiteter;
 using Reparationsportal.Infrastructure.Data;
 
@@ -43,10 +44,20 @@ public class ArendeLager(AppDbContext db) : IArendeLager
             .ToList();
     }
 
-    public async Task<IReadOnlyList<VerkstadRad>> SokPaNummerAsync(int ar, int lopnummer, Synlighet synlighet)
+    public Task<IReadOnlyList<VerkstadRad>> SokPaNummerAsync(int ar, int lopnummer, Synlighet synlighet) =>
+        MedKundnamnAsync(Synliga(synlighet).Where(a => a.Ar == ar && a.Lopnummer == lopnummer));
+
+    public Task<IReadOnlyList<VerkstadRad>> HamtaInkorgAsync() =>
+        // Ett ärende utan verkstad har alltid status Anmäld (det går inte att ta emot), men båda villkoren
+        // står med så att frågan säger vad inkorgen är: nya ärenden som väntar på att koordinatorn väljer.
+        MedKundnamnAsync(db.Arenden
+            .Where(a => a.VerkstadId == null && a.Status == ArendeStatus.Anmald)
+            .OrderBy(a => a.Skapad).ThenBy(a => a.Lopnummer));
+
+    /// <summary>Gör om ärendena till rader med kundens namn. Ordningen från <paramref name="arenden"/> behålls.</summary>
+    private async Task<IReadOnlyList<VerkstadRad>> MedKundnamnAsync(IQueryable<Arende> arenden)
     {
-        var rader = await Synliga(synlighet)
-            .Where(a => a.Ar == ar && a.Lopnummer == lopnummer)
+        var rader = await arenden
             .Join(db.Users, a => a.KundId, u => u.Id,
                 (a, u) => new { a.Id, a.Ar, a.Lopnummer, a.Modell, a.Serienummer, a.Status, a.Skapad, u.Namn })
             .ToListAsync();

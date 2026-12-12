@@ -106,7 +106,8 @@ flowchart LR
 | POST | `/api/arenden` | Kund | US-1.1 | 400, 401, 403 |
 | GET | `/api/arenden/{id}` | Kund (egna), Tekniker (verkstadens), Koordinator (alla) | US-1.3, MB-1, MB-2 | 401, 404 |
 | POST | `/api/arenden/{id}/offert/svar` | Kund (egna) | US-1.4, MB-3, MB-4 | 400, 403, 404, 409 |
-| GET | `/api/arenden?status=&verkstadId=` | Koordinator | US-2.1, US-2.4 | 401, 403 |
+| GET | `/api/arenden/inkorg` (anmälda utan verkstad, äldst först) | Koordinator | US-2.1 | 401, 403 |
+| GET | `/api/arenden?status=&verkstadId=` | Koordinator | US-2.4 | 401, 403 |
 | GET | `/api/arenden/vantande-offerter` (sorterad, längst väntan först) | Koordinator | US-2.5 | 401, 403 |
 | POST | `/api/arenden/{id}/mottagen` | Tekniker (verkstadens), Koordinator | US-2.3, MB-2 | 403, 404, 409 |
 | PUT | `/api/arenden/{id}/verkstad` | Koordinator | US-2.2 | 400, 403, 404, 409 |

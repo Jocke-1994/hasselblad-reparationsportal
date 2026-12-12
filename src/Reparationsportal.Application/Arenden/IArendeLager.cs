@@ -5,6 +5,9 @@ namespace Reparationsportal.Application.Arenden;
 /// <summary>Där ärendena sparas. Infrastrukturen skriver mot databasen, så att Application inte behöver känna till EF Core.</summary>
 public interface IArendeLager
 {
+    /// <summary>US-2.1: anmälda ärenden utan verkstad, äldst först. Bara för koordinatorn.</summary>
+    Task<IReadOnlyList<VerkstadRad>> HamtaInkorgAsync();
+
     /// <summary>
     /// Sparar ett nytt ärende med nästa lediga löpnummer för året. <paramref name="skapa"/> får löpnumret
     /// och bygger ärendet. Om två anmälningar får samma nummer samtidigt försöker lagret igen med nästa.

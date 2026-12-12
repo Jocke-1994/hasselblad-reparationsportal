@@ -15,7 +15,7 @@ public class AnmalanTester(ApiFactory factory) : IClassFixture<ApiFactory>
         new { modell = "X2D 100C", serienummer = "XX-000123", felbeskrivning, garanti, inkopsdatum };
 
     [Fact]
-    public async Task Kund_far_arendenummer_och_adressen_i_Goteborg()
+    public async Task Kund_far_arendenummer_men_ingen_verkstad_an()
     {
         var klient = await factory.InloggadKlientAsync("elin@exempel.se");
 
@@ -25,8 +25,6 @@ public class AnmalanTester(ApiFactory factory) : IClassFixture<ApiFactory>
         var a = await svar.Content.ReadFromJsonAsync<AnmaltSvar>();
         Assert.Matches(@"^R-\d{4}-\d{4}$", a!.Arendenummer);
         Assert.Equal("Anmald", a.Status);
-        Assert.Equal("Göteborg", a.Verkstad);
-        Assert.Contains("Göteborg", a.Adress);
 
         // Ärendet är sparat på kunden, med status Anmäld och en rad i historiken.
         using var scope = factory.Services.CreateScope();
@@ -36,6 +34,7 @@ public class AnmalanTester(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(elin.Id, sparat.KundId);
         Assert.Equal(ArendeStatus.Anmald, sparat.Status);
         Assert.Single(sparat.Historik);
+        Assert.Null(sparat.VerkstadId); // koordinatorn väljer verkstad först (svaret 2026-12-11)
     }
 
     [Fact]
@@ -100,4 +99,4 @@ public class AnmalanTester(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 }
 
-public record AnmaltSvar(Guid Id, string Arendenummer, string Status, string Verkstad, string Adress);
+public record AnmaltSvar(Guid Id, string Arendenummer, string Status);

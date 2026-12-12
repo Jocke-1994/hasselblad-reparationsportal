@@ -17,7 +17,8 @@ export type PersonalArende = {
   skapad: string
   felorsak: string | null
   kund: string
-  verkstad: string
+  /** Null tills koordinatorn valt verkstad (US-2.2). */
+  verkstad: string | null
   historik: Handelse[]
 }
 

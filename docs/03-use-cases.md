@@ -17,7 +17,7 @@ flowchart LR
         UC1((UC-1 Anmäla reparation))
         UC5((UC-5 Följa ärende))
         UC4((UC-4 Besvara offert))
-        UC2((UC-2 Ta emot och fördela ärende))
+        UC2((UC-2 Fördela och ta emot ärende))
         UC6((UC-6 Uppdatera status))
         UC3((UC-3 Skriva offert))
     end
@@ -40,7 +40,7 @@ flowchart LR
 |---|---|---|
 | UC-0 Logga in | Alla | US-4.1, US-4.2, MB-5 |
 | UC-1 Anmäla reparation | Kund | US-1.1 |
-| UC-2 Ta emot och fördela ärende | Tekniker (Göteborg), Koordinator | US-2.1, US-2.2, US-2.3, US-2.4 |
+| UC-2 Fördela och ta emot ärende | Koordinator, Tekniker (vald verkstad) | US-2.1, US-2.2, US-2.3, US-2.4 |
 | UC-3 Skriva offert | Tekniker | US-3.3 |
 | UC-4 Besvara offert | Kund | US-1.4, US-2.5 |
 | UC-5 Följa ärende | Kund (och Koordinator) | US-1.2, US-1.3, US-1.5, US-1.6 |
@@ -48,13 +48,13 @@ flowchart LR
 
 ## Ärendets statusar
 
-Use casen flyttar ärendet mellan de här statusarna (A-1, A-3, A-4, A-11):
+Use casen flyttar ärendet mellan de här statusarna (A-1, A-3, A-4). Att välja verkstad ändrar inte status: ärendet är *Anmält* tills kameran har kommit fram (svaret 2026-12-11 i 02).
 
 ```mermaid
 stateDiagram-v2
     [*] --> Anmäld: UC-1
-    Anmäld --> Mottagen: UC-2 (tekniker i Göteborg, koordinator som reserv)
-    Mottagen --> Felsökning: UC-2 fördelat (koordinator)
+    Anmäld --> Mottagen: UC-2 (tekniker på vald verkstad, koordinator som reserv)
+    Mottagen --> Felsökning: UC-6 teknikern börjar felsöka
     Felsökning --> OffertSkickad: UC-3
     OffertSkickad --> UnderReparation: UC-4 godkänd
     OffertSkickad --> KlarForRetur: UC-4 nekad, skickas tillbaka oreparerad
@@ -72,7 +72,7 @@ stateDiagram-v2
 | **Aktör** | Kund |
 | **Mål** | Få in kameran på reparation och få ett ärende att följa. |
 | **Förvillkor** | Kunden är inloggad (UC-0). |
-| **Slutvillkor** | Ett ärende med status *Anmäld* finns, ligger på verkstaden i Göteborg (A-11) och syns i kundens lista. |
+| **Slutvillkor** | Ett ärende med status *Anmäld* och utan verkstad finns, syns i kundens lista och i koordinatorns inkorg. |
 
 **Huvudflöde**
 
@@ -81,7 +81,7 @@ stateDiagram-v2
 3. Kunden anger om hen tror att det är ett garantiärende, och i så fall inköpsdatum.
 4. Kunden skickar anmälan.
 5. Systemet skapar ärendet med status *Anmäld* och ett ärendenummer.
-6. Systemet visar ärendenumret och adressen till verkstaden i Göteborg, och ber kunden skriva numret på en lapp i paketet (A-1, A-11, ny fråga 2).
+6. Systemet visar ärendenumret och ber kunden vänta med att skicka: adressen visas i ärendet när koordinatorn har valt verkstad (UC-2, svaret 2026-12-11 i 02). Numret ska skrivas på en lapp i paketet (ny fråga 2).
 
 **Alternativa flöden**
 
@@ -96,35 +96,40 @@ stateDiagram-v2
 
 ---
 
-## UC-2 Ta emot och fördela ärende
+## UC-2 Fördela och ta emot ärende
 
 | | |
 |---|---|
-| **Aktör** | Tekniker i Göteborg (tar emot), Koordinator (fördelar) |
-| **Mål** | Kameran ska hamna hos rätt verkstad. |
-| **Förvillkor** | Ärendet har status *Anmäld* och ligger på verkstaden i Göteborg, där alla nya ärenden hamnar (A-11). |
-| **Slutvillkor** | Ärendet har status *Felsökning* och ligger på den verkstad som ska laga kameran. |
+| **Aktör** | Koordinator (fördelar), Tekniker på den valda verkstaden (tar emot) |
+| **Mål** | Kameran ska skickas direkt till rätt verkstad och tas emot där. |
+| **Förvillkor** | Ärendet har status *Anmäld* och ingen verkstad (UC-1). |
+| **Slutvillkor** | Ärendet har status *Mottagen* och ligger på den verkstad som ska laga kameran. |
+
+Paketen går inte via Göteborg: koordinatorn väljer verkstad innan kunden skickar (svaret 2026-12-11 i 02, ersätter A-11).
 
 **Huvudflöde**
 
-1. Paketet kommer till Göteborg. Teknikern söker på ärendenumret från lappen i paketet.
-2. Teknikern markerar ärendet *Mottagen* (A-1).
-3. Ärendet syns i koordinatorns inkorg.
-4. Koordinatorn öppnar ärendet och ser kamera, felbeskrivning och garanti.
-5. Koordinatorn bestämmer verkstad: Göteborg eller en servicepartner (A-9).
-6. Systemet sätter status *Felsökning*. Valdes en partner flyttas ärendet dit och försvinner från Göteborg, och koordinatorn skickar paketet vidare (A-11).
-7. Kunden ser den nya statusen (UC-5).
+1. Ärendet syns i koordinatorns inkorg.
+2. Koordinatorn öppnar ärendet och ser kamera, felbeskrivning och garanti.
+3. Koordinatorn väljer verkstad: Göteborg eller en servicepartner (A-9).
+4. Systemet sparar verkstaden. Kunden ser verkstadens adress i ärendet (UC-5), och ärendet syns hos teknikerna där.
+5. Kunden skickar kameran med ärendenumret på en lapp.
+6. Paketet kommer fram. Teknikern på verkstaden söker på ärendenumret från lappen.
+7. Teknikern markerar ärendet *Mottagen* (A-1).
+8. Kunden ser den nya statusen (UC-5).
 
 **Alternativa flöden**
 
-- **1a. Teknikern hinner inte:** koordinatorn markerar ärendet *Mottagen* i stället (A-1).
-- **1b. Lapp med ärendenummer saknas:** teknikern söker inte fram något ärende och lämnar paketet till koordinatorn, som letar fram ärendet med kundens namn eller serienummer.
-- **5a. Fel verkstad:** så länge teknikern på verkstaden inte har skrivit offert kan koordinatorn flytta ärendet till en annan verkstad. Ärendet försvinner då från den första.
+- **3a. Fel verkstad:** så länge kameran inte är mottagen kan koordinatorn byta verkstad. Ärendet försvinner från den första, och kunden ser den nya adressen.
+- **6a. Teknikern hinner inte:** koordinatorn markerar ärendet *Mottagen* i stället (A-1).
+- **6b. Lapp med ärendenummer saknas:** teknikern söker inte fram något ärende och lämnar paketet till koordinatorn, som letar fram ärendet med kundens namn eller serienummer.
 
 **Felflöden**
 
-- **4b. Ingen verkstad vald:** systemet sparar inte och ber koordinatorn välja.
-- **5a. Någon annan har redan fördelat ärendet:** systemet visar att ärendet har ändrats och laddar om det.
+- **3b. Ingen verkstad vald:** systemet sparar inte och ber koordinatorn välja.
+- **3c. Någon annan har redan fördelat ärendet:** systemet visar att ärendet har ändrats och laddar om det.
+- **3d. Kameran är redan mottagen:** verkstaden går inte att byta, eftersom paketen inte skickas vidare.
+- **7a. Ärendet har ingen verkstad:** det går inte att markera mottaget, eftersom kunden inte har fått någon adress.
 
 ---
 

@@ -5,7 +5,7 @@ namespace Reparationsportal.Application.Arenden;
 
 public record NyAnmalan(string Modell, string Serienummer, string Felbeskrivning, bool Garanti, DateOnly? Inkopsdatum);
 
-public record AnmaltArende(Guid Id, string Arendenummer, ArendeStatus Status, string VerkstadNamn, string VerkstadAdress);
+public record AnmaltArende(Guid Id, string Arendenummer, ArendeStatus Status);
 
 /// <summary>En rad i en lista med ärenden.</summary>
 public record ArendeRad(Guid Id, string Arendenummer, string Modell, string Serienummer, ArendeStatus Status, DateTimeOffset Skapad);
@@ -38,26 +38,25 @@ public record VerkstadRad(Guid Id, string Arendenummer, string Modell, string Se
 public record PersonalArende(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, ArendeStatus Status, DateTimeOffset Skapad,
-    string? Felorsak, string KundNamn, string Verkstad, IReadOnlyList<Handelse> Historik);
+    string? Felorsak, string KundNamn, string? Verkstad, IReadOnlyList<Handelse> Historik);
 
 public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
 {
     private static readonly TimeZoneInfo Sverige = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
 
-    /// <summary>US-1.1: kunden anmäler en kamera. Ger ärendenumret och adressen dit paketet ska.</summary>
+    /// <summary>US-1.1: kunden anmäler en kamera. Ger ärendenumret. Adressen kommer när koordinatorn valt verkstad.</summary>
     /// <exception cref="RegelFel">Om anmälan bryter mot en regel i domänen, t.ex. garanti utan inköpsdatum.</exception>
     public async Task<AnmaltArende> AnmalAsync(Guid kundId, NyAnmalan ny)
     {
         var nu = tid.GetUtcNow();
         // Datumet räknas i svensk tid, så att en anmälan strax efter midnatt får rätt dag och år.
         var idag = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(nu, Sverige).DateTime);
-        var goteborg = await lager.HamtaMottagandeVerkstadAsync();
 
         var arende = await lager.SparaNyttAsync(idag.Year, lopnummer => Arende.Anmal(
-            kundId, goteborg.Id, lopnummer, ny.Modell, ny.Serienummer, ny.Felbeskrivning,
+            kundId, lopnummer, ny.Modell, ny.Serienummer, ny.Felbeskrivning,
             ny.Garanti, ny.Inkopsdatum, nu, idag));
 
-        return new AnmaltArende(arende.Id, arende.Arendenummer, arende.Status, goteborg.Namn, goteborg.Adress);
+        return new AnmaltArende(arende.Id, arende.Arendenummer, arende.Status);
     }
 
     /// <summary>US-1.2: kundens egna ärenden, nyaste först.</summary>
@@ -76,11 +75,11 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
         if (hittat is not var (a, kundNamn)) return null;
 
         return new PersonalArende(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
-            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, kundNamn, a.Verkstad!.Namn, NyastForst(a));
+            a.Garanti, a.Inkopsdatum, a.Status, a.Skapad, a.Felorsak, kundNamn, a.Verkstad?.Namn, NyastForst(a));
     }
 
     /// <summary>US-2.3: kameran har kommit fram. Null om ärendet inte finns för den här användaren.</summary>
-    /// <exception cref="StatusFel">Om ärendet redan är mottaget.</exception>
+    /// <exception cref="StatusFel">Om ärendet redan är mottaget eller saknar verkstad.</exception>
     public async Task<PersonalArende?> MarkeraMottagenAsync(Guid arendeId, Guid av, Synlighet synlighet)
     {
         var a = await lager.HamtaForAndringAsync(arendeId, synlighet);

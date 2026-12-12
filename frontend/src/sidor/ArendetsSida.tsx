@@ -88,6 +88,11 @@ function Arendet({ a }: { a: KundArende }) {
             Skriv ärendenumret <b className="nummer">{a.arendenummer}</b> på en lapp i paketet.
           </div>
         )}
+        {a.status === 'Anmald' && !a.skickaTill && (
+          <div className="skicka">
+            Vänta med att skicka kameran. Vi väljer vilken verkstad som ska laga den, och då visas adressen här.
+          </div>
+        )}
       </div>
 
       <h2>Historik</h2>

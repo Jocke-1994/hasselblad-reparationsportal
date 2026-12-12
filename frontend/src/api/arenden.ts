@@ -42,7 +42,7 @@ export type KundArende = {
   status: Status
   skapad: string
   felorsak: string | null
-  /** Adressen att skicka kameran till. Finns bara medan ärendet är Anmält. */
+  /** Adressen att skicka kameran till. Finns när koordinatorn valt verkstad, och bara medan ärendet är Anmält. */
   skickaTill: string | null
   /** Nyaste först. */
   historik: Handelse[]
@@ -53,9 +53,9 @@ export function hamtaArende(id: string) {
   return hamta<KundArende>(`/api/arenden/${encodeURIComponent(id)}`)
 }
 
-export type AnmaltArende = { id: string; arendenummer: string; status: string; verkstad: string; adress: string }
+export type AnmaltArende = { id: string; arendenummer: string; status: string }
 
-/** US-1.1: skickar anmälan. Svaret har ärendenumret och adressen dit kameran ska. */
+/** US-1.1: skickar anmälan. Svaret har ärendenumret. Adressen kommer när koordinatorn valt verkstad. */
 export function anmal(anmalan: NyAnmalan) {
   return hamta<AnmaltArende>('/api/arenden', { method: 'POST', body: JSON.stringify(anmalan) })
 }

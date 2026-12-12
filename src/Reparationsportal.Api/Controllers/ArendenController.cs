@@ -82,7 +82,7 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
                 new NyAnmalan(dto.Modell, dto.Serienummer, dto.Felbeskrivning, dto.Garanti, dto.Inkopsdatum));
             // GET /api/arenden/{id} byggs i US-1.3.
             return Created($"/api/arenden/{a.Id}",
-                new AnmaltArendeDto(a.Id, a.Arendenummer, a.Status.ToString(), a.VerkstadNamn, a.VerkstadAdress));
+                new AnmaltArendeDto(a.Id, a.Arendenummer, a.Status.ToString()));
         }
         catch (RegelFel fel)
         {

@@ -89,7 +89,7 @@ export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' 
         <dl className="fakta">
           <dt>Kund</dt><dd>{a.kund}</dd>
           <dt>Serienummer</dt><dd>{a.serienummer}</dd>
-          <dt>Verkstad</dt><dd>{a.verkstad}</dd>
+          <dt>Verkstad</dt><dd>{a.verkstad ?? 'Inte vald än'}</dd>
           <dt>Garanti enligt kunden</dt>
           <dd>{a.garanti && a.inkopsdatum ? `Ja, köpt ${dag.format(new Date(a.inkopsdatum))}` : 'Nej'}</dd>
           <dt>Kundens beskrivning</dt><dd>{a.felbeskrivning}</dd>
@@ -97,7 +97,12 @@ export function PersonalArendeSida({ bas }: { bas: '/tekniker' | '/koordinator' 
         </dl>
       </div>
 
-      {a.status === 'Anmald' && (
+      {a.status === 'Anmald' && !a.verkstad && (
+        <div className="lada atgard">
+          <p>Ärendet har ingen verkstad än. Kunden får adressen och kan skicka kameran först när verkstaden är vald.</p>
+        </div>
+      )}
+      {a.status === 'Anmald' && a.verkstad && (
         <div className="lada atgard">
           <p>Har paketet kommit? Kontrollera att numret på lappen är <b className="nummer">{a.arendenummer}</b>.</p>
           <button className="primar" onClick={mottagen} disabled={markerar}>

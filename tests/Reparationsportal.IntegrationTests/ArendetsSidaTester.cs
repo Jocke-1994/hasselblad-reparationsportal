@@ -42,7 +42,7 @@ public class ArendetsSidaTester(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Nytt_arende_visar_status_och_adressen_att_skicka_till()
+    public async Task Nytt_arende_visar_status_men_ingen_adress_innan_verkstaden_ar_vald()
     {
         var klient = await factory.InloggadKlientAsync("elin@exempel.se");
         var anmalt = await AnmalAsync(klient);
@@ -52,9 +52,21 @@ public class ArendetsSidaTester(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(anmalt.Arendenummer, a!.Arendenummer);
         Assert.Equal("Anmald", a.Status);
         Assert.Equal("Slutaren fastnar.", a.Felbeskrivning);
-        Assert.Contains("Göteborg", a.SkickaTill);
+        Assert.Null(a.SkickaTill);
         Assert.Null(a.Felorsak);
         Assert.Equal("Anmald", Assert.Single(a.Historik).Status);
+    }
+
+    [Fact]
+    public async Task Nar_verkstaden_ar_vald_ser_kunden_dess_adress()
+    {
+        var klient = await factory.InloggadKlientAsync("elin@exempel.se");
+        var anmalt = await AnmalAsync(klient);
+        await factory.ValjVerkstadAsync(anmalt.Id, Testdata.PartnerStockholm);
+
+        var a = await klient.GetFromJsonAsync<ArendeSvar>($"/api/arenden/{anmalt.Id}");
+
+        Assert.Equal("Partner Stockholm, Box 000, 100 00 Stockholm", a!.SkickaTill);
     }
 
     [Fact]

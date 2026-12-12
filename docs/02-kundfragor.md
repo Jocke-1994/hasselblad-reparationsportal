@@ -64,6 +64,6 @@ Till Jo (skickat 2026-12-09, svar 2026-12-11).
 
 ### Vad svaren 2026-12-11 ändrar
 
-- **A-11 stämmer inte.** Paketen går inte via Göteborg. Koordinatorn väljer verkstad medan ärendet är *Anmält*, och först då ser kunden adressen att skicka till. Det ändrar ordningen i UC-2: *Fördela* (US-2.2) kommer före *Mottagen* (US-2.3), och den som markerar mottagen är teknikern på den valda verkstaden, även en partner. Inkorgen (US-2.1) visar anmälda ärenden som inte är fördelade. Påverkar 03 (UC-1, UC-2), 04 (US-1.1, US-2.1, US-2.2, US-2.3) och 06 (VerkstadId vid anmälan).
+- **A-11 stämmer inte.** Paketen går inte via Göteborg. Koordinatorn väljer verkstad medan ärendet är *Anmält*, och först då ser kunden adressen att skicka till. Det ändrar ordningen i UC-2: *Fördela* (US-2.2) kommer före *Mottagen* (US-2.3), och den som markerar mottagen är teknikern på den valda verkstaden, även en partner. Inkorgen (US-2.1) visar anmälda ärenden som inte är fördelade. Påverkar 03 (UC-1, UC-2), 04 (US-1.1, US-2.1, US-2.2, US-2.3, US-3.2) och 06 (VerkstadId vid anmälan). **Ändrat 2026-12-12**, och i koden: ett nytt ärende har ingen verkstad.
 - **Notiser:** vid *Mottagen*, *Offert skickad* och *Klar för retur* ska kunden se en notis i ärendet. Det är v1. Riktigt mejl är Could, och US-1.6 smalnar av till de tre händelserna. Påverkar 04 och UC-5.
-- **Utgångsläge för mätvärdena:** ungefär 40 statusmejl i veckan, och ungefär 10 arbetsdagar från att paketet kommit till offert. Målet är 3 arbetsdagar från *Mottagen*. Påverkar 06 (mätvärden).
+- **Utgångsläge för mätvärdena:** ungefär 40 statusmejl i veckan, och ungefär 10 arbetsdagar från att paketet kommit till offert. Målet är 3 arbetsdagar från *Mottagen*. Påverkar 06 (mätvärden). **Ändrat 2026-12-12.**

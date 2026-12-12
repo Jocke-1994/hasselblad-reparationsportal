@@ -29,7 +29,8 @@ public class Arende
     }
 
     public Guid KundId { get; private set; }
-    public Guid VerkstadId { get; private set; }
+    /// <summary>Verkstaden som lagar kameran. Tom tills koordinatorn har valt (US-2.2, svaret 2026-12-11 om A-11).</summary>
+    public Guid? VerkstadId { get; private set; }
     public Verkstad? Verkstad { get; private set; }
     public string Modell { get; private set; } = string.Empty;
     public string Serienummer { get; private set; } = string.Empty;
@@ -48,20 +49,20 @@ public class Arende
     private Arende() { } // för EF Core
 
     /// <summary>
-    /// Adressen kunden ska skicka kameran till. Visas bara medan ärendet är Anmält, alltså innan kameran
-    /// har kommit fram. Då ligger alla ärenden i Göteborg (A-11), så adressen säger inget om var kameran lagas.
+    /// Adressen kunden ska skicka kameran till: den verkstad koordinatorn valt. Tom innan koordinatorn
+    /// har valt, och efter att kameran har kommit fram.
     /// </summary>
     public string? AdressAttSkickaTill => Status == ArendeStatus.Anmald ? Verkstad?.Adress : null;
 
     /// <summary>
-    /// UC-1: kunden anmäler en kamera. Ärendet får status Anmäld och hamnar på
-    /// verkstaden i Göteborg, dit alla paket skickas (A-11).
+    /// UC-1: kunden anmäler en kamera. Ärendet får status Anmäld men ingen verkstad.
+    /// Koordinatorn väljer verkstad innan kunden skickar paketet (US-2.2).
     /// </summary>
     /// <param name="nu">Tiden i UTC, för historiken.</param>
     /// <param name="idag">Dagens datum i Sverige. Ger året i ärendenumret och gränsen för inköpsdatum.</param>
     /// <exception cref="RegelFel">Om garanti är ikryssat utan inköpsdatum, eller om inköpsdatumet ligger i framtiden.</exception>
     public static Arende Anmal(
-        Guid kundId, Guid goteborgId, int lopnummer, string modell, string serienummer,
+        Guid kundId, int lopnummer, string modell, string serienummer,
         string felbeskrivning, bool garanti, DateOnly? inkopsdatum, DateTimeOffset nu, DateOnly idag)
     {
         if (garanti && inkopsdatum is null)
@@ -79,7 +80,6 @@ public class Arende
             Ar = idag.Year,
             Lopnummer = lopnummer,
             KundId = kundId,
-            VerkstadId = goteborgId,
             Modell = modell.Trim(),
             Serienummer = serienummer.Trim(),
             Felbeskrivning = felbeskrivning.Trim(),
@@ -93,12 +93,17 @@ public class Arende
     }
 
     /// <summary>
-    /// UC-2 steg 2: paketet har kommit till Göteborg. Teknikern markerar det, eller koordinatorn som reserv (A-1).
-    /// Går bara när ärendet är Anmält, så att samma paket inte kan tas emot två gånger.
+    /// UC-2: paketet har kommit till verkstaden. Teknikern där markerar det, eller koordinatorn som reserv (A-1).
+    /// Går bara när ärendet är Anmält, så att samma paket inte kan tas emot två gånger, och när det har en
+    /// verkstad: utan verkstad har kunden ingen adress och kan inte ha skickat något.
     /// </summary>
-    /// <exception cref="StatusFel">Om ärendet inte har status Anmäld.</exception>
+    /// <exception cref="StatusFel">Om ärendet inte har status Anmäld eller saknar verkstad.</exception>
     public void MarkeraMottagen(Guid av, DateTimeOffset nu)
     {
+        if (Status == ArendeStatus.Anmald && VerkstadId is null)
+        {
+            throw new StatusFel("Ärendet har ingen verkstad än. Koordinatorn väljer verkstad först.");
+        }
         if (Status != ArendeStatus.Anmald)
         {
             throw new StatusFel("Ärendet är redan mottaget.");

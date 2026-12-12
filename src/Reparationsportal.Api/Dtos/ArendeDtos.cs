@@ -33,6 +33,6 @@ public record VerkstadRadDto(Guid Id, string Arendenummer, string Modell, string
 public record PersonalArendeDto(
     Guid Id, string Arendenummer, string Modell, string Serienummer, string Felbeskrivning,
     bool Garanti, DateOnly? Inkopsdatum, string Status, DateTimeOffset Skapad,
-    string? Felorsak, string Kund, string Verkstad, IEnumerable<HandelseDto> Historik);
+    string? Felorsak, string Kund, string? Verkstad, IEnumerable<HandelseDto> Historik);
 
-public record AnmaltArendeDto(Guid Id, string Arendenummer, string Status, string Verkstad, string Adress);
+public record AnmaltArendeDto(Guid Id, string Arendenummer, string Status);

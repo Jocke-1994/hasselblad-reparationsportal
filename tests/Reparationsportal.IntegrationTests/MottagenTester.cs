@@ -1,18 +1,22 @@
 using System.Net;
 using System.Net.Http.Json;
+using Reparationsportal.Infrastructure.Data;
 
 namespace Reparationsportal.IntegrationTests;
 
 /// <summary>US-2.3 Söka fram och markera kameran mottagen, och MB-2 för det som byggs här.</summary>
 public class MottagenTester(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private async Task<AnmaltSvar> KundAnmalerAsync()
+    /// <summary>Kalle anmäler, och koordinatorn har lagt ärendet på verkstaden (Göteborg om inget annat sägs).</summary>
+    private async Task<AnmaltSvar> KundAnmalerAsync(bool utanVerkstad = false, Guid? verkstad = null)
     {
         var kund = await factory.InloggadKlientAsync("kalle@exempel.se");
         var svar = await kund.PostAsJsonAsync("/api/arenden",
             new { modell = "X1D II 50C", serienummer = "XX-000311", felbeskrivning = "Startar inte efter regn.", garanti = false });
         svar.EnsureSuccessStatusCode();
-        return (await svar.Content.ReadFromJsonAsync<AnmaltSvar>())!;
+        var anmalt = (await svar.Content.ReadFromJsonAsync<AnmaltSvar>())!;
+        if (!utanVerkstad) await factory.ValjVerkstadAsync(anmalt.Id, verkstad ?? Testdata.Goteborg);
+        return anmalt;
     }
 
     [Fact]
@@ -110,6 +114,33 @@ public class MottagenTester(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.NotFound, svar.StatusCode);
         var kalle = await factory.InloggadKlientAsync("kalle@exempel.se");
         Assert.Equal("Anmald", (await kalle.GetFromJsonAsync<ArendeSvar>($"/api/arenden/{anmalt.Id}"))!.Status);
+    }
+
+    [Fact]
+    public async Task Tekniker_pa_partner_markerar_mottaget_nar_arendet_ligger_dar()
+    {
+        var anmalt = await KundAnmalerAsync(verkstad: Testdata.PartnerStockholm);
+        var sara = await factory.InloggadKlientAsync("sara.partner@exempel.se");
+
+        var hittat = await sara.GetFromJsonAsync<List<VerkstadRadSvar>>($"/api/verkstad/arenden?nummer={anmalt.Arendenummer}");
+        var svar = await sara.PostAsync($"/api/arenden/{anmalt.Id}/mottagen", null);
+
+        Assert.Single(hittat!);
+        Assert.Equal(HttpStatusCode.OK, svar.StatusCode);
+    }
+
+    [Fact]
+    public async Task Arende_utan_verkstad_syns_inte_for_tekniker_och_kan_inte_tas_emot()
+    {
+        var anmalt = await KundAnmalerAsync(utanVerkstad: true);
+        var ahmed = await factory.InloggadKlientAsync("ahmed@exempel.se");
+        var jo = await factory.InloggadKlientAsync("jo@exempel.se");
+
+        var tekniker = await ahmed.GetFromJsonAsync<List<VerkstadRadSvar>>($"/api/verkstad/arenden?nummer={anmalt.Arendenummer}");
+        var koordinator = await jo.PostAsync($"/api/arenden/{anmalt.Id}/mottagen", null);
+
+        Assert.Empty(tekniker!);
+        Assert.Equal(HttpStatusCode.Conflict, koordinator.StatusCode);
     }
 
     [Fact]

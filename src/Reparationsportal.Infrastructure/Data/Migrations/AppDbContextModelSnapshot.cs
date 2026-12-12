@@ -265,7 +265,7 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("VerkstadId")
+                    b.Property<Guid?>("VerkstadId")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -435,8 +435,7 @@ namespace Reparationsportal.Infrastructure.Data.Migrations
                     b.HasOne("Reparationsportal.Domain.Entiteter.Verkstad", "Verkstad")
                         .WithMany()
                         .HasForeignKey("VerkstadId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Verkstad");
                 });

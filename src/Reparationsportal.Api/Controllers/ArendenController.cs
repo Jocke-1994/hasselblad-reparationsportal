@@ -61,6 +61,18 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         }
     }
 
+    /// <summary>
+    /// US-2.1: koordinatorns inkorg, anmälda ärenden som väntar på att verkstaden väljs, äldst först.
+    /// Ärenden utan verkstad hör inte till någon tekniker, så bara koordinatorn får listan.
+    /// </summary>
+    [HttpGet("inkorg")]
+    [Authorize(Roles = Roller.Koordinator)]
+    public async Task<IEnumerable<VerkstadRadDto>> Inkorg()
+    {
+        var rader = await arenden.InkorgAsync();
+        return rader.Select(TillDto);
+    }
+
     /// <summary>US-2.3: söker på ärendenumret från lappen i paketet, bland de ärenden användaren får se.</summary>
     [HttpGet("~/api/verkstad/arenden")]
     [Authorize(Roles = $"{Roller.Tekniker},{Roller.Koordinator}")]
@@ -68,10 +80,10 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
     {
         if (Synlighet() is not { } synlighet) return Forbid();
         var rader = await arenden.SokAsync(nummer, synlighet);
-        return Ok(rader.Select(r => new VerkstadRadDto(r.Id, r.Arendenummer, r.Modell, r.Serienummer, r.Status.ToString(), r.Skapad, r.KundNamn)));
+        return Ok(rader.Select(TillDto));
     }
 
-    /// <summary>US-1.1: kunden anmäler en kamera. Svarar med ärendenumret och adressen dit kameran ska.</summary>
+    /// <summary>US-1.1: kunden anmäler en kamera. Svarar med ärendenumret. Adressen kommer när koordinatorn valt verkstad.</summary>
     [HttpPost]
     [Authorize(Roles = Roller.Kund)]
     public async Task<ActionResult<AnmaltArendeDto>> Anmal(NyAnmalanDto dto)
@@ -111,6 +123,9 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
 
     private ObjectResult ArendetFinnsInte() =>
         Problem(title: "Ärendet finns inte.", statusCode: StatusCodes.Status404NotFound);
+
+    private static VerkstadRadDto TillDto(VerkstadRad r) =>
+        new(r.Id, r.Arendenummer, r.Modell, r.Serienummer, r.Status.ToString(), r.Skapad, r.KundNamn);
 
     private static PersonalArendeDto TillDto(PersonalArende p) =>
         new(p.Id, p.Arendenummer, p.Modell, p.Serienummer, p.Felbeskrivning, p.Garanti, p.Inkopsdatum,

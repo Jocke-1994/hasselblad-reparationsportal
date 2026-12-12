@@ -62,6 +62,9 @@ public class ArendeTjanst(IArendeLager lager, TimeProvider tid)
     /// <summary>US-1.2: kundens egna ärenden, nyaste först.</summary>
     public Task<IReadOnlyList<ArendeRad>> MinaAsync(Guid kundId) => lager.HamtaForKundAsync(kundId);
 
+    /// <summary>US-2.1: koordinatorns inkorg, nya ärenden som väntar på verkstad, äldst först.</summary>
+    public Task<IReadOnlyList<VerkstadRad>> InkorgAsync() => lager.HamtaInkorgAsync();
+
     /// <summary>US-2.3: söker på ärendenumret från lappen i paketet. Ett nummer som inte går att tolka ger en tom lista.</summary>
     public async Task<IReadOnlyList<VerkstadRad>> SokAsync(string nummer, Synlighet synlighet) =>
         Arende.TolkaNummer(nummer, out var ar, out var lopnummer)

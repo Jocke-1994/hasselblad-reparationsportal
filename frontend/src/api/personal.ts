@@ -22,6 +22,11 @@ export type PersonalArende = {
   historik: Handelse[]
 }
 
+/** US-2.1: koordinatorns inkorg, anmälda ärenden som väntar på verkstad, äldst först. */
+export function inkorg() {
+  return hamta<VerkstadRad[]>('/api/arenden/inkorg')
+}
+
 /** US-2.3: söker på ärendenumret från lappen. En tekniker får bara träffar på sin egen verkstad. */
 export function sokArende(nummer: string) {
   return hamta<VerkstadRad[]>(`/api/verkstad/arenden?nummer=${encodeURIComponent(nummer.trim())}`)

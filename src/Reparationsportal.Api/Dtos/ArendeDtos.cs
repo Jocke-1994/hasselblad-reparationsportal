@@ -50,6 +50,16 @@ public class NyOffertDto
     public bool Garanti { get; init; }
 }
 
+/// <summary>
+/// US-1.4: kundens svar. Nullbar, så att ett svar som saknas ger 400 i stället för false (nekad).
+/// Bara beslutet finns här: ett belopp eller annat i anropet ignoreras (MB-3).
+/// </summary>
+public class OffertSvarDto
+{
+    [Required(ErrorMessage = "Välj godkänn eller neka.")]
+    public bool? Godkann { get; init; }
+}
+
 public record OffertDto(string Atgard, int BeloppKr, int BeraknadeDagar, bool Garanti, DateTimeOffset Skickad,
     string Svar, DateTimeOffset? Besvarad);
 

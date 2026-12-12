@@ -36,11 +36,7 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
 
         var a = await arenden.KundensAsync(id, KundId());
         // 404 även när ärendet finns men är någon annans, så att ingen kan pröva sig fram till andras ärenden (MB-1).
-        if (a is null) return ArendetFinnsInte();
-
-        return Ok(new KundArendeDto(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
-            a.Garanti, a.Inkopsdatum, a.Status.ToString(), a.Skapad, a.Felorsak, a.SkickaTill,
-            a.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)), TillDto(a.Offert)));
+        return a is null ? ArendetFinnsInte() : Ok(TillDto(a));
     }
 
     /// <summary>US-2.3: kameran har kommit fram. Teknikern på verkstaden, eller koordinatorn som reserv (A-1).</summary>
@@ -86,6 +82,26 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
         {
             ModelState.AddModelError(fel.Falt, fel.Message);
             return ValidationProblem(ModelState);
+        }
+        catch (StatusFel fel)
+        {
+            return Problem(title: fel.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+    }
+
+    /// <summary>
+    /// US-1.4: kunden godkänner eller nekar offerten på sitt eget ärende. Bara rollen Kund, så att
+    /// en tekniker inte kan godkänna sin egen offert (MB-4).
+    /// </summary>
+    [HttpPost("{id:guid}/offert/svar")]
+    [Authorize(Roles = Roller.Kund)]
+    public async Task<ActionResult<KundArendeDto>> SvaraPaOffert(Guid id, OffertSvarDto dto)
+    {
+        try
+        {
+            var a = await arenden.SvaraPaOffertAsync(id, KundId(), dto.Godkann!.Value);
+            // 404 även för någon annans ärende (MB-1).
+            return a is null ? ArendetFinnsInte() : TillDto(a);
         }
         catch (StatusFel fel)
         {
@@ -220,6 +236,11 @@ public class ArendenController(ArendeTjanst arenden) : ControllerBase
             p.Status.ToString(), p.Skapad, p.Felorsak, p.KundNamn, p.Verkstad,
             p.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)),
             p.NastaSteg.Select(s => s.ToString()), TillDto(p.Offert));
+
+    private static KundArendeDto TillDto(KundArende a) =>
+        new(a.Id, a.Arendenummer, a.Modell, a.Serienummer, a.Felbeskrivning,
+            a.Garanti, a.Inkopsdatum, a.Status.ToString(), a.Skapad, a.Felorsak, a.SkickaTill,
+            a.Historik.Select(h => new HandelseDto(h.Status.ToString(), h.Kommentar, h.Tid)), TillDto(a.Offert));
 
     private static OffertDto? TillDto(OffertVy? o) =>
         o is null ? null : new(o.Atgard, o.BeloppKr, o.BeraknadeDagar, o.Garanti, o.Skickad, o.Svar.ToString(), o.Besvarad);

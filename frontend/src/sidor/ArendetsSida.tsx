@@ -2,19 +2,21 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { hamtaArende, statustext, type KundArende } from '../api/arenden'
 import { ApiFel } from '../api/klient'
-import { OffertVisning } from '../komponenter/OffertVisning'
 import { useAuth } from '../auth/AuthContext'
+import { OffertVisning } from '../komponenter/OffertVisning'
+import { SvaraPaOffert } from '../komponenter/SvaraPaOffert'
 
 const dag = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' })
 const dagOchTid = new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 type Lage = { typ: 'hamtar' } | { typ: 'klar'; arende: KundArende } | { typ: 'saknas' } | { typ: 'fel' }
 
-/** V-4 Ärendet (US-1.3, UC-5). Offert och klart-datum läggs till i US-1.4 och US-1.5. */
+/** V-4 Ärendet (US-1.3, UC-5) med offerten och kundens svar (US-1.4, UC-4). Klart-datum kommer i US-1.5. */
 export function ArendetsSida() {
   const { id = '' } = useParams()
   const { loggaUt } = useAuth()
   const [lage, setLage] = useState<Lage>({ typ: 'hamtar' })
+  const [meddelande, setMeddelande] = useState<{ text: string; fel: boolean } | null>(null)
 
   const hamta = useCallback(() => {
     let aktuell = true
@@ -32,6 +34,20 @@ export function ArendetsSida() {
   }, [id, loggaUt])
 
   useEffect(hamta, [hamta])
+
+  function besvarad(arende: KundArende) {
+    setLage({ typ: 'klar', arende })
+    setMeddelande({
+      text: arende.offert?.svar === 'Godkand' ? 'Tack! Offerten är godkänd och reparationen börjar.' : 'Offerten är nekad. Kameran skickas tillbaka till dig.',
+      fel: false,
+    })
+  }
+
+  /** Offerten var redan besvarad (409), t.ex. i en annan flik. Visa det och hämta ärendet som det är nu. */
+  function hannFore(text: string) {
+    setMeddelande({ text, fel: true })
+    hamta()
+  }
 
   function forsokIgen() {
     setLage({ typ: 'hamtar' })
@@ -54,12 +70,17 @@ export function ArendetsSida() {
           <button className="primar" onClick={forsokIgen}>Försök igen</button>
         </div>
       )}
-      {lage.typ === 'klar' && <Arendet a={lage.arende} />}
+      {lage.typ === 'klar' && <Arendet a={lage.arende} meddelande={meddelande} besvarad={besvarad} hannFore={hannFore} />}
     </section>
   )
 }
 
-function Arendet({ a }: { a: KundArende }) {
+function Arendet({ a, meddelande, besvarad, hannFore }: {
+  a: KundArende
+  meddelande: { text: string; fel: boolean } | null
+  besvarad: (a: KundArende) => void
+  hannFore: (text: string) => void
+}) {
   return (
     <>
       <div className="rubrikrad">
@@ -96,7 +117,16 @@ function Arendet({ a }: { a: KundArende }) {
         )}
       </div>
 
-      {a.offert && <OffertVisning offert={a.offert} />}
+      {a.offert && (
+        <OffertVisning offert={a.offert}>
+          {a.offert.svar === 'Obesvarad' && a.status === 'OffertSkickad' && (
+            <SvaraPaOffert arende={a} besvarad={besvarad} hannFore={hannFore} />
+          )}
+        </OffertVisning>
+      )}
+      {meddelande && (
+        <p className={meddelande.fel ? 'fel' : 'klart'} role={meddelande.fel ? 'alert' : 'status'}>{meddelande.text}</p>
+      )}
 
       <h2>Historik</h2>
       <ol className="historik">

@@ -101,6 +101,13 @@ public class ArendeLager(AppDbContext db) : IArendeLager
             ? db.Arenden.Where(a => a.VerkstadId == verkstad)
             : db.Arenden;
 
+    public async Task<Arende?> HamtaKundensForAndringAsync(Guid arendeId, Guid kundId) =>
+        // Samma villkor på kunden som när kunden läser (MB-1): någon annans ärende finns inte.
+        await db.Arenden
+            .Include(a => a.Historik)
+            .Include(a => a.Offert)
+            .SingleOrDefaultAsync(a => a.Id == arendeId && a.KundId == kundId);
+
     public async Task<Arende?> HamtaKundensAsync(Guid arendeId, Guid kundId) =>
         // Kunden ingår i villkoret, så att någon annans ärende ger samma svar som ett som inte finns (MB-1).
         await db.Arenden

@@ -215,6 +215,40 @@ public class Arende
         BytStatus(ArendeStatus.OffertSkickad, "Offerten är klar. Godkänn eller neka den här i ärendet.", av, nu);
     }
 
+    /// <summary>
+    /// US-1.4, UC-4: kunden godkänner eller nekar offerten. Godkänd ger Under reparation, nekad ger
+    /// Klar för retur och kameran skickas tillbaka oreparerad (A-4). Svaret går inte att ändra.
+    /// Bara beslutet tas emot, så kunden kan aldrig ändra belopp eller annat i offerten (MB-3).
+    /// </summary>
+    /// <exception cref="StatusFel">Om det inte finns någon offert, eller om den redan är besvarad.</exception>
+    public void SvaraPaOffert(bool godkann, Guid kundId, DateTimeOffset nu)
+    {
+        if (Offert is null)
+        {
+            throw new StatusFel("Det finns ingen offert att svara på än.");
+        }
+        if (Offert.Svar != OffertSvar.Obesvarad)
+        {
+            var svar = Offert.Svar == OffertSvar.Godkand ? "godkänd" : "nekad";
+            throw new StatusFel($"Offerten är redan {svar}. Svaret går inte att ändra.");
+        }
+        if (Status != ArendeStatus.OffertSkickad)
+        {
+            throw new StatusFel($"Ärendet väntar inte på ett svar. Nu är det {Status.Namn()}.");
+        }
+
+        Offert.Svar = godkann ? OffertSvar.Godkand : OffertSvar.Nekad;
+        Offert.Besvarad = nu;
+        if (godkann)
+        {
+            BytStatus(ArendeStatus.UnderReparation, "Offerten är godkänd. Reparationen kan börja.", kundId, nu);
+        }
+        else
+        {
+            BytStatus(ArendeStatus.KlarForRetur, "Offerten är nekad. Kameran skickas tillbaka oreparerad.", kundId, nu);
+        }
+    }
+
     private static string Kravs(string? text, string falt, string meddelande)
     {
         var trimmad = text?.Trim() ?? string.Empty;

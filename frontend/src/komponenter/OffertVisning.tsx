@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Offert } from '../api/arenden'
 
 const kronor = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 })
@@ -8,8 +9,8 @@ const svarText: Record<Offert['svar'], string> = {
   Nekad: 'Nekad',
 }
 
-/** Offerten som den skickades (US-3.3). Samma för kund och personal; kundens knappar kommer i US-1.4. */
-export function OffertVisning({ offert }: { offert: Offert }) {
+/** Offerten som den skickades (US-3.3). Samma för kund och personal. Kundens knappar (US-1.4) läggs in som children. */
+export function OffertVisning({ offert, children }: { offert: Offert; children?: ReactNode }) {
   return (
     <div className="lada offert">
       <h2>Offert</h2>
@@ -21,6 +22,7 @@ export function OffertVisning({ offert }: { offert: Offert }) {
         <dt>Skickad</dt><dd>{dag.format(new Date(offert.skickad))}</dd>
         <dt>Svar</dt><dd>{svarText[offert.svar]}{offert.besvarad && `, ${dag.format(new Date(offert.besvarad))}`}</dd>
       </dl>
+      {children}
     </div>
   )
 }

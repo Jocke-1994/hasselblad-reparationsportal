@@ -55,9 +55,18 @@ using (var scope = app.Services.CreateScope())
     await scope.ServiceProvider.GetRequiredService<Seeder>().KorAsync();
 }
 
+// I Docker ligger den byggda frontenden i wwwroot (se Dockerfile). Lokalt och i testerna finns den inte,
+// och då gör de här raderna ingenting.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Okända /api-adresser ger 404, och allt annat går till React, som sköter sina egna sidor (/kund, /tekniker ...).
+app.Map("/api/{**resten}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
 
 app.Run();
 

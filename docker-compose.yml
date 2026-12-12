@@ -1,0 +1,15 @@
+# Kör hela appen lokalt i Docker: docker compose up --build, sedan http://localhost:8080.
+# Nyckeln läses från filen .env (som git ignorerar), till exempel:  JWT_NYCKEL=<minst 32 slumpade tecken>
+services:
+  portal:
+    build: .
+    ports:
+      - "8080:10000"
+    environment:
+      Jwt__Nyckel: ${JWT_NYCKEL:?Satt JWT_NYCKEL i .env}
+    volumes:
+      # Databasen överlever en omstart av containern.
+      - portal-data:/app/data
+
+volumes:
+  portal-data:

@@ -38,16 +38,29 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
+  docker:
+    name: Docker (bygg och starta)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t reparationsportal .
+      - name: Starta imagen och fråga hälsokontrollen
+        run: |
+          # Nyckeln slumpas fram här och finns bara i det här jobbet.
+          docker run -d --name portal -p 8080:10000 -e Jwt__Nyckel="$(openssl rand -base64 48)" reparationsportal
+          for i in $(seq 1 30); do curl -fsS localhost:8080/api/halsa && exit 0; sleep 2; done
+          docker logs portal; exit 1
+
   # En enda check att kräva i branch-skyddet, oavsett hur många jobb som finns.
   klar:
     name: CI klar
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
+    needs: [backend, frontend, docker]
     if: always()
     steps:
       - name: Alla jobb gröna?
         run: |
-          if [ "${{ needs.backend.result }}" != "success" ] || [ "${{ needs.frontend.result }}" != "success" ]; then
-            echo "Backend: ${{ needs.backend.result }}, Frontend: ${{ needs.frontend.result }}"
+          if [ "${{ needs.backend.result }}" != "success" ] || [ "${{ needs.frontend.result }}" != "success" ] || [ "${{ needs.docker.result }}" != "success" ]; then
+            echo "Backend: ${{ needs.backend.result }}, Frontend: ${{ needs.frontend.result }}, Docker: ${{ needs.docker.result }}"
             exit 1
           fi

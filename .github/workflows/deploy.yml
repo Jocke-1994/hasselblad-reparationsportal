@@ -1,0 +1,44 @@
+name: Driftsätt
+
+# CD: när CI är grön på main startas en ny driftsättning på Render, och jobbet väntar tills
+# den nya versionen svarar. Kräver hemligheten RENDER_DEPLOY_HOOK och variabeln RENDER_URL.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: driftsatt
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    environment:
+      name: produktion
+      url: ${{ vars.RENDER_URL }}
+    steps:
+      - name: Starta driftsättningen
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "Hemligheten RENDER_DEPLOY_HOOK saknas."; exit 1; fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+      - name: Vänta tills appen svarar
+        env:
+          URL: ${{ vars.RENDER_URL }}
+        run: |
+          # Bygget tar några minuter. Vänta först, så att det inte är den gamla versionen som svarar.
+          sleep 120
+          for i in $(seq 1 40); do
+            if curl -fsS "$URL/api/halsa"; then echo; echo "Appen svarar på $URL"; exit 0; fi
+            sleep 15
+          done
+          echo "Appen svarade inte inom 12 minuter."; exit 1

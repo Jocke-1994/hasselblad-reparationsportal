@@ -31,6 +31,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-12 | Del B: drift | Skrev Dockerfile, docker compose, render.yaml och flödet för CD i GitHub Actions, och testade imagen lokalt. | Gick igenom valen och mergade. Satte upp Render-kontot själv. |
 | 2026-12-12 | Del B: testdata | Skrev 12 påhittade ärenden i alla statusar med historik bakåt i tiden, och tester för dem. | Gick igenom och mergade. |
 | 2026-12-12 | Del B: mätvärden | Skrev beräkningen av M-1 och M-2, endpointen och rutorna i inkorgen, och redovisningen i README. | Gick igenom definitionerna och resultatet och mergade. |
+| 2026-12-12 | Del B: reflektion | Skrev ett utkast till docs/reflektion utifrån valen i PR:erna och kundsvaren. Gav sedan synpunkter på min omskrivning och förde in rättelserna. | Skrev om utkastet med egna ord och tog bort AI-texten. |
 
 ## Vad jag tar med mig
 

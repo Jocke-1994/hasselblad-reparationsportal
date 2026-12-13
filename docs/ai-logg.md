@@ -32,6 +32,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-12 | Del B: testdata | Skrev 12 påhittade ärenden i alla statusar med historik bakåt i tiden, och tester för dem. | Gick igenom och mergade. |
 | 2026-12-12 | Del B: mätvärden | Skrev beräkningen av M-1 och M-2, endpointen och rutorna i inkorgen, och redovisningen i README. | Gick igenom definitionerna och resultatet och mergade. |
 | 2026-12-13 | Del B: säkerhet | Skrev docs/sakerhet.md utifrån koden och testerna. Körde curl-genomgången av appen i drift med frågorna från vecka 3, hittade G-1 (massanrop) och G-2 (säkerhetsrubriker), och skrev röda tester och lagningar för dem (PR #79). | Bad om genomgången och lagningarna, gick igenom fynden och valen och mergade. |
+| 2026-12-12 | Del B: reflektion | Skrev ett utkast till docs/reflektion utifrån valen i PR:erna och kundsvaren. Gav sedan synpunkter på min omskrivning och förde in rättelserna. | Skrev om utkastet med egna ord och tog bort AI-texten. |
 
 ## Vad jag tar med mig
 

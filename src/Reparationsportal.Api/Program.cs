@@ -1,4 +1,6 @@
 using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -36,7 +38,52 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 
+// G-1: en gräns för hur många anrop en inloggad användare får göra per minut (standard 100).
+// Gränsen räknas per användare (sub i token), så en användare som gör massanrop påverkar inte andra.
+// Anrop utan inloggning (inloggning, nytt konto, hälsa) räknas inte här: inloggningen har sin egen spärr (MB-5).
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("api", http =>
+    {
+        var anvandare = http.User.FindFirst("sub")?.Value;
+        if (anvandare is null) return RateLimitPartition.GetNoLimiter("anonym");
+        var perMinut = http.RequestServices.GetRequiredService<IConfiguration>().GetValue("Anropsgrans:PerMinut", 100);
+        return RateLimitPartition.GetFixedWindowLimiter(anvandare, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = perMinut,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        });
+    });
+    o.OnRejected = async (svar, avbryt) =>
+    {
+        svar.HttpContext.Response.Headers.RetryAfter = "60";
+        await svar.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = svar.HttpContext,
+            ProblemDetails = { Status = StatusCodes.Status429TooManyRequests, Title = "För många anrop. Försök igen om en minut." },
+        });
+    };
+});
+
 var app = builder.Build();
+
+// G-2: säkerhetsrubriker på varje svar, också på fel och på den byggda frontenden.
+// De sätts precis innan svaret skickas, så att de är kvar även när ett fel har gjort om svaret.
+app.Use(async (http, nasta) =>
+{
+    http.Response.OnStarting(() =>
+    {
+        var rubriker = http.Response.Headers;
+        rubriker.XContentTypeOptions = "nosniff";             // webbläsaren gissar inte filtyp
+        rubriker.XFrameOptions = "DENY";                      // sidan får inte bäddas in (clickjacking)
+        rubriker.ContentSecurityPolicy = "frame-ancestors 'none'"; // samma sak för nyare webbläsare
+        rubriker["Referrer-Policy"] = "no-referrer";          // adresser med ärende-id skickas inte vidare
+        return Task.CompletedTask;
+    });
+    await nasta();
+});
 
 // Okända fel blir ProblemDetails (500) utan stacktrace, och 401/403/404 får samma format.
 app.UseExceptionHandler();
@@ -63,7 +110,8 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers();
+app.UseRateLimiter();
+app.MapControllers().RequireRateLimiting("api");
 
 // Okända /api-adresser ger 404, och allt annat går till React, som sköter sina egna sidor (/kund, /tekniker ...).
 app.Map("/api/{**resten}", () => Results.NotFound());

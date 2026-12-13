@@ -46,10 +46,42 @@ Alla tester körs i CI vid varje PR, mot API:t med en riktig databas (integratio
 - **Containern** körs som användaren `app`, inte som root.
 - **HTTPS** sköts av Render framför appen.
 
+## Egen genomgång av appen i drift (13 december 2026)
+
+Gjord med curl mot `https://hasselblad-reparationsportal.onrender.com`, med de sex frågorna från vecka 3. Kommandona nedan använder `$U` för adressen och `$ELIN`, `$AHMED` … för en token från `POST /api/auth/logga-in` med respektive testkonto.
+
+| # | Fråga | Försök | Resultat |
+|---|---|---|---|
+| 1 | Gäller avgränsningen också ett enskilt ärende? | `curl $U/api/arenden/<Noras id> -H "Authorization: Bearer $ELIN"` | 404. Håller (MB-1) |
+| 1 | | `curl $U/api/arenden/<Saras id> -H "Authorization: Bearer $AHMED"`, och `POST …/status` på samma ärende | 404 på båda. Håller (MB-2) |
+| 1 | | Samma anrop utan token, med en token där `role` bytts till Koordinator, och med `alg: none` | 401 på alla tre. Håller |
+| 2 | Går det att skicka fält som formuläret inte visar? | `curl -X POST $U/api/arenden -H "Authorization: Bearer $ELIN" -d '{…, "status":"Avslutad", "kundId":"…", "verkstadId":"…"}'` | Ärendet blev Elins, med status Anmäld och utan verkstad. De extra fälten ignorerades. Håller |
+| 2 | | `curl -X POST $U/api/arenden/<id>/status -H "Authorization: Bearer $NORA" -d '{"status":"Avslutad"}'` | 403. Håller (MB-3) |
+| 3 | Vad händer med en konstig sökning? | `curl "$U/api/verkstad/arenden?nummer=%25"`, med `'`, och med 5 000 tecken | Tom lista (200). Håller |
+| 3 | | `?nummer=' OR 1=1--` | 403 från Cloudflare framför Render. Anropet når aldrig appen |
+| 4 | Vad berättar felmeddelandena? | Okänd adress, ogiltigt id, fel lösenord | `ProblemDetails` utan stacktrace. Okänd e-post och fel lösenord ger samma svar. Håller |
+| 4 | | Trasig JSON | 400 med parserns felmeddelande och parameternamnet `dto`. Ingen stacktrace, men mer än nödvändigt. **Känd brist**, se nedan |
+| 4 | | `curl -I $U/api/halsa` | **Inga säkerhetsrubriker.** Sidan kunde bäddas in i en annan sajt (clickjacking). **Hål G-2** |
+| 5 | Vilka webbplatser får anropa API:t från en webbläsare? | `curl -X OPTIONS … -H "Origin: https://ond.example"` | Inga `Access-Control`-rubriker, så webbläsaren stoppar andra webbplatser. Håller |
+| 6 | Vad händer vid massanrop? | 60 sökningar i rad med Ahmeds token | 60 × 200. **Ingen gräns. Hål G-1** |
+| 6 | | 6 inloggningar med samma okända e-post | 401 × 5, sedan 429. Håller (MB-5) |
+
+### Det som lagades (PR #79)
+
+Med rytmen från vecka 3: ett test som visar hålet och blir rött, den minsta lagningen, sedan alla tester gröna. En commit per hål. Testerna finns i `SakerhetsgranskningTester` och är märkta `[Trait("Abuse", "G-1")]` och `G-2`.
+
+| Hål | Lagning | Test |
+|---|---|---|
+| **G-1** Massanrop | ASP.NET Cores rate limiter: 100 anrop per minut per inloggad användare (räknat på `sub` i token), sedan 429 med `Retry-After`. Per användare och inte per IP, eftersom appen ligger bakom en proxy där alla kan se ut att ha samma adress. | `Massanrop_nekas_med_429_och_galler_per_anvandare` |
+| **G-2** Säkerhetsrubriker | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'` och `Referrer-Policy: no-referrer` på varje svar, också på fel och på frontenden. | `Varje_svar_har_sakerhetsrubriker` |
+
 ## Kända brister och nästa version
 
 | Brist | Varför den finns | Nästa steg |
 |---|---|---|
+| Ingen full Content-Security-Policy för skript och stilar | Bara `frame-ancestors` är satt. En full policy kräver att allt frontenden laddar gås igenom, och det hanns inte. | En CSP med `script-src 'self'` och test i webbläsaren. |
+| Trasig JSON ger parserns felmeddelande | Standardbeteendet i ASP.NET Core. Ingen stacktrace, men det visar parameternamn. | Ett eget, kort felmeddelande för 400. |
+| Anrop utan inloggning har ingen allmän gräns | Inloggningen har sin egen spärr (MB-5), men att skapa konton har ingen. | En gräns per IP för `registrera`, eller en CAPTCHA. |
 | Spärren mot lösenordsgissning ligger i minnet | Räcker för en instans. Den nollställs när appen startar om och delas inte mellan flera instanser. | Lägg den i databasen eller i en delad cache. |
 | Token sparas i `sessionStorage` | Enkelt och försvinner när fliken stängs. Men ett XSS-fel skulle kunna läsa den. | En `HttpOnly`-cookie med skydd mot CSRF. |
 | Ingen utloggning på servern | En JWT gäller tills den går ut, efter högst 60 minuter. | Kortare token och en refresh-token som kan återkallas. |

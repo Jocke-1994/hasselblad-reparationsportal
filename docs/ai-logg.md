@@ -31,7 +31,7 @@ Jag har använt Claude (Anthropic) som hjälpmedel. Här står vad jag använde 
 | 2026-12-12 | Del B: drift | Skrev Dockerfile, docker compose, render.yaml och flödet för CD i GitHub Actions, och testade imagen lokalt. | Gick igenom valen och mergade. Satte upp Render-kontot själv. |
 | 2026-12-12 | Del B: testdata | Skrev 12 påhittade ärenden i alla statusar med historik bakåt i tiden, och tester för dem. | Gick igenom och mergade. |
 | 2026-12-12 | Del B: mätvärden | Skrev beräkningen av M-1 och M-2, endpointen och rutorna i inkorgen, och redovisningen i README. | Gick igenom definitionerna och resultatet och mergade. |
-| 2026-12-13 | Del B: säkerhet | Skrev utkastet till docs/sakerhet.md utifrån koden och testerna: lagren, MB-1–5 mot skydd och test, hemligheter och kända brister. | Läste igenom och mergade. |
+| 2026-12-13 | Del B: säkerhet | Skrev docs/sakerhet.md utifrån koden och testerna. Körde curl-genomgången av appen i drift med frågorna från vecka 3, hittade G-1 (massanrop) och G-2 (säkerhetsrubriker), och skrev röda tester och lagningar för dem (PR #79). | Bad om genomgången och lagningarna, gick igenom fynden och valen och mergade. |
 
 ## Vad jag tar med mig
 

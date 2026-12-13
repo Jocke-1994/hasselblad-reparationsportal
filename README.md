@@ -23,6 +23,8 @@ Kunden hade inte svarat på kundfrågorna vid inlämningen. Lösningen bygger d�
 
 ## Del B: Bygg och leverera
 
+**[Appen i drift](https://hasselblad-reparationsportal.onrender.com)** (Render, gratisnivån: första anropet efter 15 minuter utan trafik tar runt en halv minut). Logga in med ett av [testkontona](#testkonton).
+
 ### Köra lokalt
 
 Kräver .NET 10 SDK och Node 24.

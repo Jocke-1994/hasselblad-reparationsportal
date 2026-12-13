@@ -69,6 +69,22 @@ builder.Services.AddRateLimiter(o =>
 
 var app = builder.Build();
 
+// G-2: säkerhetsrubriker på varje svar, också på fel och på den byggda frontenden.
+// De sätts precis innan svaret skickas, så att de är kvar även när ett fel har gjort om svaret.
+app.Use(async (http, nasta) =>
+{
+    http.Response.OnStarting(() =>
+    {
+        var rubriker = http.Response.Headers;
+        rubriker.XContentTypeOptions = "nosniff";             // webbläsaren gissar inte filtyp
+        rubriker.XFrameOptions = "DENY";                      // sidan får inte bäddas in (clickjacking)
+        rubriker.ContentSecurityPolicy = "frame-ancestors 'none'"; // samma sak för nyare webbläsare
+        rubriker["Referrer-Policy"] = "no-referrer";          // adresser med ärende-id skickas inte vidare
+        return Task.CompletedTask;
+    });
+    await nasta();
+});
+
 // Okända fel blir ProblemDetails (500) utan stacktrace, och 401/403/404 får samma format.
 app.UseExceptionHandler();
 app.UseStatusCodePages();

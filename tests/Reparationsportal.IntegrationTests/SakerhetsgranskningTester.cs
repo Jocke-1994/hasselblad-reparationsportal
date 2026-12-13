@@ -38,4 +38,20 @@ public class SakerhetsgranskningTester
         // Gränsen gäller per användare: Sara påverkas inte av Ahmeds anrop.
         Assert.Equal(HttpStatusCode.OK, (await sara.GetAsync("/api/verkstad/arenden")).StatusCode);
     }
+
+    [Theory]
+    [Trait("Abuse", "G-2")]
+    [InlineData("/api/halsa")]
+    [InlineData("/api/finns-inte")]
+    public async Task Varje_svar_har_sakerhetsrubriker(string adress)
+    {
+        using var factory = new ApiFactory();
+
+        var svar = await factory.CreateClient().GetAsync(adress);
+
+        Assert.Equal("nosniff", svar.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", svar.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Equal("frame-ancestors 'none'", svar.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("no-referrer", svar.Headers.GetValues("Referrer-Policy").Single());
+    }
 }
